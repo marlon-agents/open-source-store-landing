@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Source Store · App store for GitHub Releases</title>
+  <meta name="description" content="A lightweight native desktop app built with Rust and Tauri 2.0. Discovers, asset-scores, verifies SHA-256 signatures, and manages GitHub Releases from one place.">
+  <meta name="author" content="Marlon Ferreira">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Open Source Store · App store for GitHub Releases">
+  <meta property="og:description" content="Search, install, and update open-source desktop apps directly from GitHub Releases. Built with Rust and Tauri 2.0.">
+  <meta property="og:url" content="https://marlonferreira1800-hue.github.io/open-source-store-landing/">
+  <link rel="canonical" href="https://marlonferreira1800-hue.github.io/open-source-store-landing/">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'></path><polyline points='3.27 6.96 12 12.01 20.73 6.96'></polyline><line x1='12' y1='22.08' x2='12' y2='12'></line></svg>">
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            surface: {
+              DEFAULT: '#0e1015',
+              subtle: '#141721',
+              card: '#181c28',
+              border: '#23283a',
+              hover: '#2a3147',
+            },
+            accent: {
+              DEFAULT: '#ea580c',
+              hover: '#f97316',
+              light: '#ffedd5',
+              subtle: 'rgba(234, 88, 12, 0.12)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #0b0d12;
+      color: #e2e8f0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle hairline borders */
+    .border-subtle {
+      border: 1px solid #23283a;
+    }
+
+    /* Interactive press feedback */
+    button:active, a.btn:active {
+      transform: scale(0.98);
+      transition: transform 120ms ease-out;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0d12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23283a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #333d56;
+    }
+  </style>
+</head>
+<body class="selection:bg-accent selection:text-white min-h-screen flex flex-col font-sans">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-surface-border bg-surface/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-2.5 text-white font-semibold text-sm tracking-tight">
+        <div class="w-7 h-7 rounded bg-accent text-white flex items-center justify-center font-mono text-xs font-bold">
+          <i data-lucide="box" class="w-4 h-4"></i>
+        </div>
+        <span>Open Source Store</span>
+        <span class="text-xs font-mono text-slate-400 font-normal">v0.1.3</span>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center gap-6 text-xs text-slate-300 font-medium">
+        <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+        <a href="#asset-score" class="hover:text-white transition-colors">asset_score Engine</a>
+        <a href="#security-gates" class="hover:text-white transition-colors">5 Curation Gates</a>
+        <a href="#downloads" class="hover:text-white transition-colors">Downloads</a>
+        <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1 font-mono">
+          Web Demo <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+        </a>
+      </nav>
+
+      <!-- Primary Action -->
+      <div class="flex items-center gap-3">
+        <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-1.5 text-xs text-slate-300 hover:text-white font-mono border-subtle px-2.5 py-1 rounded bg-surface-subtle transition-colors">
+          <i data-lucide="github" class="w-3.5 h-3.5"></i>
+          <span>GitHub</span>
+        </a>
+
+        <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/latest" target="_blank" rel="noopener noreferrer" class="btn text-xs font-medium px-3 py-1.5 rounded bg-accent text-white hover:bg-accent-hover transition-colors flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Download (2.4 MB)</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- HERO SECTION: Asymmetric, Content-First -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-16 md:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        
+        <!-- Left Column: Copy & Actions -->
+        <div class="lg:col-span-6 space-y-6">
+          
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-slate-400 border border-surface-border rounded px-2.5 py-1 bg-surface-subtle">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span>Tauri 2.0 • 100% Rust Backend</span>
+            <span class="text-slate-600">|</span>
+            <span class="text-slate-300">&lt;15 MB RAM</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+            An open-source desktop app store built on top of GitHub Releases.
+          </h1>
+
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Finding binaries across hundreds of release pages is frustrating. Open Source Store lets you search, verify SHA-256 checksums, and manage open-source tools from a single lightweight desktop app.
+          </p>
+
+          <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+            Our Rust <code class="text-slate-200 font-mono text-xs bg-surface-card px-1.5 py-0.5 rounded border border-surface-border">asset_score</code> engine automatically selects the right executable for your operating system and architecture, filtering out source tarballs, debug symbols, and checksum files.
+          </p>
+
+          <!-- Action buttons -->
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_x64-setup.exe" class="btn text-xs sm:text-sm font-semibold px-4 py-2.5 rounded bg-accent hover:bg-accent-hover text-white transition-colors flex items-center gap-2 shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Download for Windows (2.4 MB)</span>
+            </a>
+
+            <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="btn text-xs sm:text-sm font-medium px-4 py-2.5 rounded border-subtle bg-surface-subtle text-slate-200 hover:text-white hover:bg-surface-card transition-colors flex items-center gap-2">
+              <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i>
+              <span>Open Web Version</span>
+            </a>
+          </div>
+
+          <!-- Quick facts -->
+          <div class="pt-4 border-t border-surface-border/80 grid grid-cols-3 gap-4 text-xs font-mono">
+            <div>
+              <div class="text-slate-400">Curated Apps</div>
+              <div class="text-white font-semibold text-sm mt-0.5">200+ Repos</div>
+            </div>
+            <div>
+              <div class="text-slate-400">Installer Size</div>
+              <div class="text-white font-semibold text-sm mt-0.5">2.4 MB</div>
+            </div>
+            <div>
+              <div class="text-slate-400">Security Gate</div>
+              <div class="text-emerald-400 font-semibold text-sm mt-0.5">5 Gates</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Interactive Screenshot Showcase -->
+        <div class="lg:col-span-6">
+          <div class="rounded-lg border-subtle bg-surface-subtle overflow-hidden shadow-2xl">
+            
+            <!-- Window Titlebar with Screen Tabs -->
+            <div class="bg-surface border-b border-surface-border px-3 py-2 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                <span class="ml-2 text-xs font-mono text-slate-400">OpenStore Interface</span>
+              </div>
+
+              <!-- Switcher Tabs -->
+              <div class="flex items-center gap-1 text-[11px] font-mono" id="screenTabs">
+                <button data-img="catalog" class="screen-tab active px-2 py-0.5 rounded bg-surface-card text-white border border-surface-border">Catalog</button>
+                <button data-img="details" class="screen-tab px-2 py-0.5 rounded text-slate-400 hover:text-white">Details</button>
+                <button data-img="categories" class="screen-tab px-2 py-0.5 rounded text-slate-400 hover:text-white">Sidebar</button>
+                <button data-img="installed" class="screen-tab px-2 py-0.5 rounded text-slate-400 hover:text-white">Installed</button>
+              </div>
+            </div>
+
+            <!-- Image Viewport -->
+            <div class="relative aspect-[16/10] bg-black/40 flex items-center justify-center overflow-hidden">
+              <img id="activeScreenshot" 
+                   src="https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png" 
+                   alt="Open Source Store app screenshot" 
+                   class="w-full h-full object-cover transition-opacity duration-200">
+            </div>
+
+            <!-- Screenshot Caption -->
+            <div class="p-3 border-t border-surface-border bg-surface text-xs text-slate-400 flex items-center justify-between">
+              <span id="screenshotCaption">Catalog view with real-time GitHub search API queries.</span>
+              <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline flex items-center gap-1 font-mono text-[11px]">
+                Try live in browser <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+              </a>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 2: HOW IT WORKS (Technical, Direct) -->
+    <section id="how-it-works" class="border-t border-surface-border bg-surface py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        
+        <div class="max-w-2xl mb-12">
+          <div class="text-xs font-mono text-accent uppercase tracking-wider mb-1">Architecture</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">How Open Source Store works</h2>
+          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+            Unlike traditional package managers that depend on third-party formula submissions, Open Source Store talks directly to the official GitHub API and handles asset triage locally on your machine.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <div class="p-5 rounded-lg border-subtle bg-surface-subtle flex flex-col justify-between">
+            <div>
+              <div class="w-8 h-8 rounded bg-surface-card border border-surface-border flex items-center justify-center text-slate-200 font-mono text-xs mb-4">
+                01
+              </div>
+              <h3 class="text-base font-semibold text-white mb-2">Direct GitHub API Triage</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Queries <code class="font-mono text-slate-300">/repos/{owner}/{repo}/releases/latest</code> immediately when a developer tags a release. No waiting for downstream maintainers or stale repositories.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-surface-border/60 text-[11px] font-mono text-slate-500">
+              Module: src-tauri/src/catalog.rs
+            </div>
+          </div>
+
+          <div class="p-5 rounded-lg border-subtle bg-surface-subtle flex flex-col justify-between">
+            <div>
+              <div class="w-8 h-8 rounded bg-surface-card border border-surface-border flex items-center justify-center text-slate-200 font-mono text-xs mb-4">
+                02
+              </div>
+              <h3 class="text-base font-semibold text-white mb-2">Streaming SHA-256 Gate</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Downloads compute cryptographic hashes on-the-fly. The hash is compared against the upstream author's published checksums manifest before any file is unpacked.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-surface-border/60 text-[11px] font-mono text-slate-500">
+              Module: src-tauri/src/downloader.rs
+            </div>
+          </div>
+
+          <div class="p-5 rounded-lg border-subtle bg-surface-subtle flex flex-col justify-between">
+            <div>
+              <div class="w-8 h-8 rounded bg-surface-card border border-surface-border flex items-center justify-center text-slate-200 font-mono text-xs mb-4">
+                03
+              </div>
+              <h3 class="text-base font-semibold text-white mb-2">Local JSON Persistence</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">
+                Tracks state in a clean, declarative <code class="font-mono text-slate-300">installed.json</code> store. One click updates apps to newer versions, launches processes, or removes binaries cleanly.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-surface-border/60 text-[11px] font-mono text-slate-500">
+              Module: src-tauri/src/store.rs
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: THE asset_score HEURISTIC INSPECTOR -->
+    <section id="asset-score" class="border-t border-surface-border bg-surface-subtle py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          
+          <div class="lg:col-span-5 space-y-4">
+            <div class="text-xs font-mono text-accent uppercase tracking-wider">Asset Resolution Engine</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">The asset_score Heuristic</h2>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              A single GitHub release often contains 15 to 30 assets named with inconsistent conventions: <code class="font-mono text-xs text-slate-200">_setup.exe</code>, <code class="font-mono text-xs text-slate-200">-x86_64.AppImage</code>, <code class="font-mono text-xs text-slate-200">-darwin-arm64.tar.gz</code>, plus debug symbols and detached signatures.
+            </p>
+            <p class="text-slate-400 text-xs leading-relaxed">
+              Implemented in <code class="font-mono text-xs text-slate-300">src-tauri/src/platform.rs</code>, our scoring engine runs word-boundary tests, checks architecture compatibility, prefers native installers over archives, and automatically excludes 32 unsupported extensions.
+            </p>
+
+            <!-- Rules Summary -->
+            <div class="space-y-2 pt-2 text-xs font-mono text-slate-300">
+              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between">
+                <span>Exact OS word boundary match</span>
+                <span class="text-accent font-semibold">+40 pts</span>
+              </div>
+              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between">
+                <span>Architecture match (x86_64 / aarch64)</span>
+                <span class="text-accent font-semibold">+30 pts</span>
+              </div>
+              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between">
+                <span>Native setup/installer (.msi, .dmg, .deb)</span>
+                <span class="text-accent font-semibold">+25 pts</span>
+              </div>
+              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between text-slate-400">
+                <span>Source archive / non-binary extension</span>
+                <span class="text-red-400 font-semibold">0 pts (dropped)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator / Inspector -->
+          <div class="lg:col-span-7">
+            <div class="p-5 rounded-lg border-subtle bg-surface shadow-lg">
+              
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 mb-3 border-b border-surface-border gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-white">Live Decision Simulator</div>
+                  <div class="text-[11px] font-mono text-slate-400">Evaluating release: ripgrep 14.1.1</div>
+                </div>
+
+                <!-- Selectors -->
+                <div class="flex items-center gap-2">
+                  <select id="simOs" aria-label="Target OS" class="bg-surface-subtle text-xs font-mono text-slate-200 border-subtle rounded px-2 py-1 focus:outline-none">
+                    <option value="windows">Target: Windows</option>
+                    <option value="linux">Target: Linux</option>
+                    <option value="macos">Target: macOS</option>
+                  </select>
+
+                  <select id="simArch" aria-label="Target Architecture" class="bg-surface-subtle text-xs font-mono text-slate-200 border-subtle rounded px-2 py-1 focus:outline-none">
+                    <option value="x86_64">Arch: x86_64</option>
+                    <option value="aarch64">Arch: aarch64</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- List of evaluated assets -->
+              <div id="simAssetOutput" class="space-y-1.5 font-mono text-xs max-h-[320px] overflow-y-auto pr-1">
+                <!-- Dynamically populated -->
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: THE 5 SAFETY & CURATION GATES -->
+    <section id="security-gates" class="border-t border-surface-border bg-surface py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        
+        <div class="max-w-2xl mb-10">
+          <div class="text-xs font-mono text-accent uppercase tracking-wider mb-1">Quality Assurance</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">The 5 Curation & Safety Gates</h2>
+          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+            Defined in <code class="font-mono text-xs text-slate-300">data/curation-policy.json</code>, every catalog app and search result must pass 5 automated verification criteria before write-to-disk.
+          </p>
+        </div>
+
+        <!-- Structured Spec Table -->
+        <div class="border-subtle rounded-lg overflow-x-auto bg-surface-subtle">
+          <table class="w-full text-left text-xs font-mono">
+            <thead>
+              <tr class="border-b border-surface-border bg-surface text-slate-400">
+                <th class="py-3 px-4 font-semibold">Gate</th>
+                <th class="py-3 px-4 font-semibold">Verification Check</th>
+                <th class="py-3 px-4 font-semibold">Curated Threshold</th>
+                <th class="py-3 px-4 font-semibold">Live Search Threshold</th>
+                <th class="py-3 px-4 font-semibold text-right">Protection</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-border/60 text-slate-300 font-sans">
+              <tr>
+                <td class="py-3 px-4 font-mono text-slate-400">Gate 01</td>
+                <td class="py-3 px-4 font-medium text-white">Repository & Owner Age</td>
+                <td class="py-3 px-4 font-mono text-xs">&ge; 180 days (repo) / 365d (owner)</td>
+                <td class="py-3 px-4 font-mono text-xs">&ge; 90 days</td>
+                <td class="py-3 px-4 text-slate-400 text-right">Anti-typosquatting & copycat scams</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-slate-400">Gate 02</td>
+                <td class="py-3 px-4 font-medium text-white">Social Proof & Downloads</td>
+                <td class="py-3 px-4 font-mono text-xs">&ge; 3,000 stars / &ge; 5,000 downloads</td>
+                <td class="py-3 px-4 font-mono text-xs">&ge; 1,000 stars / &ge; 500 downloads</td>
+                <td class="py-3 px-4 text-slate-400 text-right">Filters bot-inflated star farms</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-slate-400">Gate 03</td>
+                <td class="py-3 px-4 font-medium text-white">Release Cadence & Maintenance</td>
+                <td class="py-3 px-4 font-mono text-xs">Push &le; 180d, Release &le; 365d, &ge; 3 releases</td>
+                <td class="py-3 px-4 font-mono text-xs">Push &le; 365d, Release &le; 730d</td>
+                <td class="py-3 px-4 text-slate-400 text-right">Rejects abandoned or dead code</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-slate-400">Gate 04</td>
+                <td class="py-3 px-4 font-medium text-white">27 Approved SPDX Licenses</td>
+                <td class="py-3 px-4 font-mono text-xs">OSI-approved (MIT, Apache, GPL, BSD, etc.)</td>
+                <td class="py-3 px-4 font-mono text-xs">Strict allowlist</td>
+                <td class="py-3 px-4 text-slate-400 text-right">Prevents proprietary lock-in</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-slate-400">Gate 05</td>
+                <td class="py-3 px-4 font-medium text-white">Streaming SHA-256 Checksum</td>
+                <td class="py-3 px-4 font-mono text-xs">Byte-for-byte manifest match</td>
+                <td class="py-3 px-4 font-mono text-xs">Manifest verified before disk write</td>
+                <td class="py-3 px-4 text-slate-400 text-right">Guarantees binary integrity</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between text-xs text-slate-500 font-mono">
+          <span>Blocked dangerous extensions: .bat, .ps1, .vbs, .cmd, .scr, .sh, .py, .apk, .sig</span>
+          <a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/data/curation-policy.json" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white underline">
+            View curation-policy.json on GitHub &rarr;
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: PERFORMANCE & DOWNLOADS -->
+    <section id="downloads" class="border-t border-surface-border bg-surface-subtle py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        
+        <div class="max-w-2xl mb-10">
+          <div class="text-xs font-mono text-accent uppercase tracking-wider mb-1">Releases</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Downloads & Source</h2>
+          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+            Run the precompiled Windows installer or build directly from source using Cargo and Tauri CLI.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          
+          <!-- Windows Card -->
+          <div class="p-6 rounded-lg border-subtle bg-surface flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <i data-lucide="monitor" class="w-6 h-6 text-white"></i>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-subtle text-slate-300 border-subtle">v0.1.3</span>
+              </div>
+              <h3 class="text-base font-semibold text-white mb-1">Windows (x64)</h3>
+              <p class="text-xs text-slate-400 mb-6">Official standalone setup installer. Weighs only 2.4 MB on disk.</p>
+            </div>
+            <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_x64-setup.exe" class="btn text-xs font-semibold py-2 px-3 rounded bg-accent hover:bg-accent-hover text-white text-center transition-colors">
+              Download OpenStore_0.1.3.exe
+            </a>
+          </div>
+
+          <!-- Web App Card -->
+          <div class="p-6 rounded-lg border-subtle bg-surface flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <i data-lucide="globe" class="w-6 h-6 text-emerald-400"></i>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-800/40">Zero Install</span>
+              </div>
+              <h3 class="text-base font-semibold text-white mb-1">Browser Version</h3>
+              <p class="text-xs text-slate-400 mb-6">Explore the curated catalog and test live GitHub search directly in your browser.</p>
+            </div>
+            <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="btn text-xs font-semibold py-2 px-3 rounded border-subtle bg-surface-subtle hover:bg-surface-card text-white text-center transition-colors flex items-center justify-center gap-1.5">
+              <span>Open in Browser</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <!-- Source / Cargo Card -->
+          <div class="p-6 rounded-lg border-subtle bg-surface flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <i data-lucide="terminal" class="w-6 h-6 text-slate-400"></i>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-subtle text-slate-300 border-subtle">Rust &gt;= 1.77</span>
+              </div>
+              <h3 class="text-base font-semibold text-white mb-1">Build from Source</h3>
+              <p class="text-xs text-slate-400 mb-6">Compile for Linux, macOS, or Windows using Tauri dev tooling.</p>
+            </div>
+            <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="btn text-xs font-semibold py-2 px-3 rounded border-subtle bg-surface-subtle hover:bg-surface-card text-white text-center transition-colors">
+              View Repository
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Terminal Quickstart -->
+        <div class="p-4 rounded-lg border-subtle bg-surface text-xs font-mono">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span>Local Development Quickstart</span>
+            <button id="copySnippetBtn" class="text-accent hover:underline flex items-center gap-1 text-[11px]">
+              <i data-lucide="copy" class="w-3 h-3"></i> <span id="copySnippetLabel">Copy commands</span>
+            </button>
+          </div>
+          <div class="p-3 rounded bg-[#07080b] text-slate-200 overflow-x-auto leading-relaxed border border-surface-border">
+            <span class="text-slate-500"># Clone and run the Tauri desktop app</span><br>
+            git clone https://github.com/marlonferreira1800-hue/open-source-store.git<br>
+            cd open-source-store &amp;&amp; npm install<br>
+            npm run tauri:dev
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean, Quiet Footer -->
+  <footer class="border-t border-surface-border bg-surface text-xs text-slate-400 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      
+      <div class="flex items-center gap-2">
+        <span class="text-white font-medium">Open Source Store</span>
+        <span class="text-slate-600">•</span>
+        <span>Built by <a href="https://github.com/marlonferreira1800-hue" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white underline">Marlon Ferreira</a></span>
+      </div>
+
+      <div class="flex items-center gap-5 font-mono text-[11px]">
+        <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">GitHub</a>
+        <a href="https://dev.to/marlonferreira1800hue/i-built-an-open-source-app-store-on-top-of-github-releases-using-rust-and-tauri-20-1f1i" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Dev.to Article</a>
+        <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Web App</a>
+        <a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">MIT License</a>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Interactive Logic -->
+  <script>
+    lucide.createIcons();
+
+    // -------------------------------------------------------------
+    // Screenshot Switcher
+    // -------------------------------------------------------------
+    const SCREENSHOTS = {
+      catalog: {
+        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png',
+        caption: 'Catalog view: 200+ curated open-source tools with real-time GitHub search API queries.'
+      },
+      details: {
+        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/02-detalhes-app.png',
+        caption: 'App details modal: upstream author, version tag, license, and SHA-256 verification.'
+      },
+      categories: {
+        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/03-menu-categorias.png',
+        caption: 'Sidebar navigation: filter by category and optional GitHub token configuration.'
+      },
+      installed: {
+        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/04-aba-instalados.png',
+        caption: 'Installed apps manager: launch, update notification when a release cuts, or clean uninstall.'
+      }
+    };
+
+    const screenTabs = document.querySelectorAll('.screen-tab');
+    const activeScreenshot = document.getElementById('activeScreenshot');
+    const screenshotCaption = document.getElementById('screenshotCaption');
+
+    screenTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        screenTabs.forEach(t => {
+          t.classList.remove('bg-surface-card', 'text-white', 'border', 'border-surface-border');
+          t.classList.add('text-slate-400');
+        });
+        tab.classList.remove('text-slate-400');
+        tab.classList.add('bg-surface-card', 'text-white', 'border', 'border-surface-border');
+
+        const key = tab.getAttribute('data-img');
+        if (SCREENSHOTS[key]) {
+          activeScreenshot.style.opacity = '0.3';
+          setTimeout(() => {
+            activeScreenshot.src = SCREENSHOTS[key].url;
+            screenshotCaption.textContent = SCREENSHOTS[key].caption;
+            activeScreenshot.style.opacity = '1';
+          }, 100);
+        }
+      });
+    });
+
+    // -------------------------------------------------------------
+    // asset_score Simulator
+    // -------------------------------------------------------------
+    const SAMPLE_ASSETS = [
+      { name: 'ripgrep-14.1.1-x86_64-pc-windows-msvc.zip', os: 'windows', arch: 'x86_64', ext: 'zip' },
+      { name: 'ripgrep-14.1.1-i686-pc-windows-msvc.zip', os: 'windows', arch: 'i686', ext: 'zip' },
+      { name: 'ripgrep-14.1.1-aarch64-pc-windows-msvc.zip', os: 'windows', arch: 'aarch64', ext: 'zip' },
+      { name: 'ripgrep_14.1.1-1_amd64.deb', os: 'linux', arch: 'x86_64', ext: 'deb' },
+      { name: 'ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz', os: 'linux', arch: 'x86_64', ext: 'tar.gz' },
+      { name: 'ripgrep-14.1.1-aarch64-unknown-linux-gnu.tar.gz', os: 'linux', arch: 'aarch64', ext: 'tar.gz' },
+      { name: 'ripgrep-14.1.1-x86_64-apple-darwin.tar.gz', os: 'macos', arch: 'x86_64', ext: 'tar.gz' },
+      { name: 'ripgrep-14.1.1-aarch64-apple-darwin.tar.gz', os: 'macos', arch: 'aarch64', ext: 'tar.gz' },
+      { name: 'ripgrep-14.1.1.sha256', os: 'any', arch: 'any', ext: 'sha256' },
+      { name: 'Source code (zip)', os: 'any', arch: 'any', ext: 'source' }
+    ];
+
+    function evaluateAsset(asset, targetOs, targetArch) {
+      if (asset.ext === 'sha256' || asset.ext === 'source') {
+        return { score: 0, reason: 'Excluded (non-executable)' };
+      }
+
+      if (asset.os !== targetOs) {
+        return { score: 0, reason: 'Other OS' };
+      }
+
+      let score = 20; // Base score
+      let parts = ['+20 Base'];
+
+      if (asset.arch === targetArch) {
+        score += 30;
+        parts.push('+30 Arch');
+      }
+
+      if (asset.ext === 'deb') {
+        score += 25;
+        parts.push('+25 Native .deb');
+      } else if (asset.ext === 'zip' || asset.ext === 'tar.gz') {
+        score += 15;
+        parts.push('+15 Archive');
+      }
+
+      return { score, reason: parts.join(' ') };
+    }
+
+    function renderSimulator() {
+      const targetOs = document.getElementById('simOs').value;
+      const targetArch = document.getElementById('simArch').value;
+      const container = document.getElementById('simAssetOutput');
+
+      const evaluated = SAMPLE_ASSETS.map(asset => {
+        const { score, reason } = evaluateAsset(asset, targetOs, targetArch);
+        return { ...asset, score, reason };
+      }).sort((a, b) => b.score - a.score);
+
+      container.innerHTML = evaluated.map((item, idx) => {
+        const isWinner = idx === 0 && item.score > 0;
+        const isDropped = item.score === 0;
+
+        return `
+          <div class="p-2 rounded ${isWinner ? 'bg-accent/15 border border-accent/40' : 'bg-surface-subtle border border-surface-border/60'} flex items-center justify-between gap-2">
+            <div class="truncate ${isWinner ? 'text-white font-semibold' : (isDropped ? 'text-slate-500 line-through' : 'text-slate-300')}">
+              ${isWinner ? '&#10003; ' : ''}${item.name}
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0 text-[11px]">
+              <span class="text-slate-400 hidden sm:inline">${item.reason}</span>
+              <span class="px-1.5 py-0.5 rounded font-mono ${isWinner ? 'bg-accent text-white font-bold' : (isDropped ? 'bg-slate-800 text-slate-500' : 'bg-surface-card text-slate-300')}">
+                ${item.score > 0 ? item.score + ' pts' : 'DROP'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('simOs').addEventListener('change', renderSimulator);
+    document.getElementById('simArch').addEventListener('change', renderSimulator);
+    renderSimulator();
+
+    // -------------------------------------------------------------
+    // Copy Snippet
+    // -------------------------------------------------------------
+    const copySnippetBtn = document.getElementById('copySnippetBtn');
+    const copySnippetLabel = document.getElementById('copySnippetLabel');
+    if (copySnippetBtn) {
+      copySnippetBtn.addEventListener('click', () => {
+        const cmd = 'git clone https://github.com/marlonferreira1800-hue/open-source-store.git && cd open-source-store && npm install && npm run tauri:dev';
+        navigator.clipboard.writeText(cmd).then(() => {
+          copySnippetLabel.textContent = 'Copied!';
+          setTimeout(() => {
+            copySnippetLabel.textContent = 'Copy commands';
+          }, 2000);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
