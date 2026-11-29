@@ -1,83 +1,249 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="dark" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Open Source Store · App store for GitHub Releases</title>
-  <meta name="description" content="A lightweight native desktop app built with Rust and Tauri 2.0. Discovers, asset-scores, verifies SHA-256 signatures, and manages GitHub Releases from one place.">
-  <meta name="keywords" content="open source store, app store, github releases, tauri 2.0, rust, foss, package manager, sha256">
+  <title>Open Source Store · Capable open source distribution</title>
+  <meta name="description" content="A native desktop app store built on top of GitHub Releases in Rust and Tauri 2.0. Search 204+ vetted tools, score platform assets, verify SHA-256 checksums, and manage updates in under 15 MB RAM.">
+  <meta name="keywords" content="open source store, openstore, github releases, tauri 2.0, rust, foss, package manager, sha256, asset_score">
   <meta name="author" content="Marlon Ferreira">
+  <meta name="theme-color" id="themeColorMeta" content="#121316">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Open Source Store · App store for GitHub Releases">
-  <meta property="og:description" content="Search, install, and update open-source desktop apps directly from GitHub Releases. Built with Rust and Tauri 2.0.">
+  <meta property="og:title" content="Open Source Store · Capable open source distribution">
+  <meta property="og:description" content="Search, verify SHA-256 checksums, and update 204+ open-source desktop apps directly from GitHub Releases. Built with Rust and Tauri 2.0.">
   <meta property="og:url" content="https://marlonferreira1800-hue.github.io/open-source-store-landing/">
   <meta property="og:image" content="https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Open Source Store · App store for GitHub Releases">
-  <meta name="twitter:description" content="Search, install, and update 200+ open-source desktop apps directly from GitHub Releases. Built with Rust & Tauri 2.0.">
+  <meta name="twitter:title" content="Open Source Store · Capable open source distribution">
+  <meta name="twitter:description" content="Search, verify SHA-256 checksums, and update 204+ open-source desktop apps directly from GitHub Releases. Built with Rust and Tauri 2.0.">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png">
   <link rel="canonical" href="https://marlonferreira1800-hue.github.io/open-source-store-landing/">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'></path><polyline points='3.27 6.96 12 12.01 20.73 6.96'></polyline><line x1='12' y1='22.08' x2='12' y2='12'></line></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232d81ff' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'><path d='M21 16V8l-9-5-9 5v8l9 5 9-5z'/><path d='M3.27 6.96L12 12l8.73-5.04'/><path d='M12 22V12'/></svg>">
 
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Pre-paint Theme Initialization (Dark Default) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('openstore-theme');
+        var theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f2f1ee' : '#121316');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Archivo (variable width/weight), Inter, Geist Mono, Instrument Serif -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..750&family=Geist+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            surface: {
-              DEFAULT: '#0e1015',
-              subtle: '#141721',
-              card: '#181c28',
-              border: '#23283a',
-              hover: '#2a3147',
-            },
-            accent: {
-              DEFAULT: '#ea580c',
-              hover: '#f97316',
-              light: '#ffedd5',
-              subtle: 'rgba(234, 88, 12, 0.12)',
-            }
+            display: ['Archivo', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif']
           }
         }
       }
-    }
+    };
   </script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <style>
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #121316;
+      --bg-raised: #101014;
+      --bg-sunken: #060607;
+      --ink: #f2f1ee;
+      --ink-strong: #ffffff;
+      --muted: rgba(242, 241, 238, 0.60);
+      --faint: rgba(242, 241, 238, 0.38);
+      --line: rgba(242, 241, 238, 0.15);
+      --line-strong: rgba(242, 241, 238, 0.40);
+      --accent: #2d81ff;
+      --accent-ink: #74aaff;
+      --invert-bg: #ffffff;
+      --invert-fg: #0b0b0c;
+      --danger: #ff6259;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f2f1ee;
+      --bg-raised: #faf9f7;
+      --bg-sunken: #e9e8e4;
+      --ink: #101014;
+      --ink-strong: #000000;
+      --muted: rgba(16, 16, 20, 0.62);
+      --faint: rgba(16, 16, 20, 0.42);
+      --line: rgba(16, 16, 20, 0.16);
+      --line-strong: rgba(16, 16, 20, 0.40);
+      --accent: #2d81ff;
+      --accent-ink: #1659c4;
+      --invert-bg: #101014;
+      --invert-fg: #f2f1ee;
+      --danger: #b3261e;
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      border-radius: 0px;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+    }
+
     body {
-      background-color: #0b0d12;
-      color: #e2e8f0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      margin: 0;
     }
 
-    /* Subtle hairline borders */
-    .border-subtle {
-      border: 1px solid #23283a;
+    ::selection {
+      background: var(--accent);
+      color: #ffffff;
     }
 
-    /* Interactive press feedback */
-    button:active, a.btn:active {
+    :focus-visible {
+      outline: 2px solid var(--accent-ink);
+      outline-offset: 2px;
+    }
+
+    .font-display {
+      font-family: 'Archivo', system-ui, sans-serif;
+      font-weight: 620;
+      font-stretch: 118%;
+    }
+
+    .font-wordmark {
+      font-family: 'Archivo', system-ui, sans-serif;
+      font-weight: 750;
+      font-stretch: 125%;
+      letter-spacing: -0.04em;
+    }
+
+    .hud-label {
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.2;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .glass-bar {
+      background-color: var(--bg);
+      background-color: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-feather {
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 90%, transparent) 42%, transparent 100%);
+    }
+
+    .hero-scrim {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      mask-image: radial-gradient(closest-side, #000000 45%, transparent 100%);
+      -webkit-mask-image: radial-gradient(closest-side, #000000 45%, transparent 100%);
+    }
+
+    .invert-block {
+      transition: background-color 120ms linear, color 120ms linear, border-color 120ms linear;
+    }
+
+    .invert-block:hover,
+    .invert-block[data-active="true"] {
+      background-color: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+
+    .btn-press {
+      transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), opacity 140ms linear, background-color 120ms linear, color 120ms linear;
+    }
+
+    .btn-press:active {
       transform: scale(0.98);
-      transition: transform 120ms ease-out;
+    }
+
+    /* Drafting Corner Crosshair Ticks (11x11px) */
+    .tick {
+      pointer-events: none;
+      width: 11px;
+      height: 11px;
+      position: absolute;
+    }
+
+    .tick::before,
+    .tick::after {
+      content: "";
+      background: var(--line-strong);
+      position: absolute;
+    }
+
+    .tick::before {
+      width: 1px;
+      top: 0;
+      bottom: 0;
+      left: 5px;
+    }
+
+    .tick-half::before {
+      top: 5px;
+    }
+
+    .tick::after {
+      height: 1px;
+      top: 5px;
+      left: 0;
+      right: 0;
+    }
+
+    /* Per-app single-hue tokens for Curated Lineup */
+    .app-uv { --app: #5b9bff; --app-ink: #74aaff; }
+    .app-ollama { --app: #2ec4e6; --app-ink: #4cc7e6; }
+    .app-ytdlp { --app: #f06a52; --app-ink: #ff8a70; }
+    .app-localsend { --app: #19d99a; --app-ink: #3fe6ae; }
+    .app-logseq { --app: #a78bfa; --app-ink: #b69cff; }
+    .app-rustdesk { --app: #f2a516; --app-ink: #ffc14d; }
+    .app-ripgrep { --app: #f065aa; --app-ink: #ff7ab8; }
+    .app-catalog { --app: #2d81ff; --app-ink: #74aaff; }
+
+    :root[data-theme="light"] .app-uv { --app-ink: #1659c4; }
+    :root[data-theme="light"] .app-ollama { --app-ink: #09596d; }
+    :root[data-theme="light"] .app-ytdlp { --app-ink: #b83a24; }
+    :root[data-theme="light"] .app-localsend { --app-ink: #017a54; }
+    :root[data-theme="light"] .app-logseq { --app-ink: #6a3fd6; }
+    :root[data-theme="light"] .app-rustdesk { --app-ink: #8a5800; }
+    :root[data-theme="light"] .app-ripgrep { --app-ink: #b0206c; }
+    :root[data-theme="light"] .app-catalog { --app-ink: #1659c4; }
+
+    /* Subtle Blueprint Grid for Sunken App Previews */
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, var(--line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+      background-size: 24px 24px;
     }
 
     /* Scrollbar */
@@ -85,624 +251,1636 @@
       width: 6px;
       height: 6px;
     }
+
     ::-webkit-scrollbar-track {
-      background: #0b0d12;
+      background: var(--bg-sunken);
     }
+
     ::-webkit-scrollbar-thumb {
-      background: #23283a;
-      border-radius: 3px;
+      background: var(--line-strong);
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #333d56;
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body class="selection:bg-accent selection:text-white min-h-screen flex flex-col font-sans">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Navigation Bar -->
-  <header class="border-b border-surface-border bg-surface/90 backdrop-blur sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-      
-      <!-- Brand -->
-      <a href="#" class="flex items-center gap-2.5 text-white font-semibold text-sm tracking-tight">
-        <div class="w-7 h-7 rounded bg-accent text-white flex items-center justify-center font-mono text-xs font-bold">
-          <i data-lucide="box" class="w-4 h-4"></i>
-        </div>
-        <span>Open Source Store</span>
-        <span class="text-xs font-mono text-slate-400 font-normal">v0.1.3</span>
-      </a>
+  <!-- Sticky Top Navigation Bar (48px tall) -->
+  <header id="site-nav" class="sticky top-0 left-0 z-50 w-full border-b border-[var(--line)] glass-bar">
+    <div class="flex min-h-12 items-stretch justify-between">
 
-      <!-- Navigation Links -->
-      <nav class="hidden md:flex items-center gap-6 text-xs text-slate-300 font-medium">
-        <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
-        <a href="#asset-score" class="hover:text-white transition-colors">asset_score Engine</a>
-        <a href="#security-gates" class="hover:text-white transition-colors">5 Curation Gates</a>
-        <a href="#downloads" class="hover:text-white transition-colors">Downloads</a>
-        <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1 font-mono">
-          Web Demo <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
-        </a>
-      </nav>
-
-      <!-- Primary Action -->
-      <div class="flex items-center gap-3">
-        <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-1.5 text-xs text-slate-300 hover:text-white font-mono border-subtle px-2.5 py-1 rounded bg-surface-subtle transition-colors">
-          <i data-lucide="github" class="w-3.5 h-3.5"></i>
-          <span>GitHub</span>
+      <!-- Left Cluster: Brand + Anchor Cells -->
+      <div class="flex min-w-0 items-stretch">
+        <a href="#top" class="flex items-center gap-2.5 border-r border-[var(--line)] px-4 sm:px-5 hover:opacity-75 transition-opacity" aria-label="Open Source Store home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-4 w-4 text-[var(--ink-strong)]" aria-hidden="true">
+            <path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/>
+            <path d="M3.27 6.96L12 12l8.73-5.04"/>
+            <path d="M12 22V12"/>
+          </svg>
+          <span class="font-wordmark text-sm tracking-[-0.04em] text-[var(--ink-strong)]">OS</span>
         </a>
 
-        <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/latest" target="_blank" rel="noopener noreferrer" class="btn text-xs font-medium px-3 py-1.5 rounded bg-accent text-white hover:bg-accent-hover transition-colors flex items-center gap-1.5">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span>Download (2.4 MB)</span>
-        </a>
+        <nav aria-label="Primary" class="hidden lg:flex items-stretch">
+          <ul class="flex h-full items-stretch">
+            <li class="flex items-stretch">
+              <a href="#top" class="group flex h-full items-center px-2.5 hud-label whitespace-nowrap text-[var(--ink)]">
+                <span class="px-1.5 py-0.5 bg-[var(--invert-bg)] text-[var(--invert-fg)]">Home</span>
+              </a>
+            </li>
+            <li class="flex items-stretch border-l border-[var(--line)]">
+              <a href="#preview" class="group flex h-full items-center px-2.5 hud-label whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)]">
+                <span class="px-1.5 py-0.5 transition-colors duration-150 group-hover:bg-[var(--invert-bg)] group-hover:text-[var(--invert-fg)]">Preview</span>
+              </a>
+            </li>
+            <li class="flex items-stretch border-l border-[var(--line)]">
+              <a href="#catalog" class="group flex h-full items-center px-2.5 hud-label whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)]">
+                <span class="px-1.5 py-0.5 transition-colors duration-150 group-hover:bg-[var(--invert-bg)] group-hover:text-[var(--invert-fg)]">Catalog</span>
+              </a>
+            </li>
+            <li class="flex items-stretch border-l border-[var(--line)]">
+              <a href="#asset-score" class="group flex h-full items-center px-2.5 hud-label whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)]">
+                <span class="px-1.5 py-0.5 transition-colors duration-150 group-hover:bg-[var(--invert-bg)] group-hover:text-[var(--invert-fg)]">Asset Score</span>
+              </a>
+            </li>
+            <li class="flex items-stretch border-l border-[var(--line)]">
+              <a href="#gates" class="group flex h-full items-center px-2.5 hud-label whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)]">
+                <span class="px-1.5 py-0.5 transition-colors duration-150 group-hover:bg-[var(--invert-bg)] group-hover:text-[var(--invert-fg)]">5 Gates</span>
+              </a>
+            </li>
+            <li class="flex items-stretch border-l border-[var(--line)]">
+              <a href="#download" class="group flex h-full items-center px-2.5 hud-label whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)]">
+                <span class="px-1.5 py-0.5 transition-colors duration-150 group-hover:bg-[var(--invert-bg)] group-hover:text-[var(--invert-fg)]">Download</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
       </div>
 
+      <!-- Right Cluster: Release Tag, Theme Toggle, GitHub, Web Demo CTA -->
+      <div class="flex shrink-0 items-stretch">
+        <span class="hidden xl:flex items-center border-l border-[var(--line)] px-3.5 hud-label text-[var(--faint)]">v0.1.3</span>
+
+        <button id="themeToggleBtn" type="button" aria-label="Switch to light theme" title="Toggle Dark / Light theme" class="invert-block flex w-12 items-center justify-center border-l border-[var(--line)] text-[var(--muted)] hover:text-[var(--invert-fg)]">
+          <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-4 w-4" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="hidden h-4 w-4" aria-hidden="true">
+            <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>
+          </svg>
+        </button>
+
+        <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" aria-label="Open Source Store on GitHub" title="Open Source Store on GitHub" class="invert-block flex w-12 items-center justify-center border-l border-[var(--line)] text-[var(--muted)] hover:text-[var(--invert-fg)]">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+          </svg>
+        </a>
+
+        <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center justify-center gap-1.5 border-l border-[var(--line)] bg-[var(--invert-bg)] px-5 text-[var(--invert-fg)] hud-label font-bold transition-opacity duration-150 hover:opacity-80">
+          <span>Web Demo</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5" aria-hidden="true">
+            <path d="M7 7h10v10M7 17 17 7"/>
+          </svg>
+        </a>
+
+        <button id="mobileMenuBtn" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle navigation menu" class="invert-block flex w-12 items-center justify-center border-l border-[var(--line)] text-[var(--muted)] hover:text-[var(--invert-fg)] lg:hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileNav" class="hidden border-t border-[var(--line)] bg-[var(--bg)] lg:hidden">
+      <div class="grid gap-px bg-[var(--line)] sm:grid-cols-3">
+        <a href="#preview" class="mobile-nav-link bg-[var(--bg)] px-5 py-3.5 hud-label text-[var(--ink)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">01 / Preview</a>
+        <a href="#catalog" class="mobile-nav-link bg-[var(--bg)] px-5 py-3.5 hud-label text-[var(--ink)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">02 / Catalog</a>
+        <a href="#asset-score" class="mobile-nav-link bg-[var(--bg)] px-5 py-3.5 hud-label text-[var(--ink)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">03 / Asset Score</a>
+        <a href="#gates" class="mobile-nav-link bg-[var(--bg)] px-5 py-3.5 hud-label text-[var(--ink)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">04 / 5 Gates</a>
+        <a href="#download" class="mobile-nav-link bg-[var(--bg)] px-5 py-3.5 hud-label text-[var(--ink)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">05 / Download</a>
+        <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="bg-[var(--invert-bg)] px-5 py-3.5 hud-label font-bold text-[var(--invert-fg)]">Web Demo ↗</a>
+      </div>
     </div>
   </header>
 
-  <main class="flex-1">
+  <!-- Right-Edge Graduated Scroll Ruler (Safe 2xl Margin, Zero Overlap at 1280px) -->
+  <aside id="scrollRuler" aria-hidden="true" class="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden 2xl:flex flex-col items-end gap-2 pointer-events-none select-none">
+    <span id="rulerPct" class="hud-label text-[var(--ink-strong)] tabular-nums">000%</span>
+    <div class="flex flex-col items-end gap-2 py-2 border-y border-[var(--line)]">
+      <span class="h-px w-4 bg-[var(--line-strong)]"></span>
+      <span class="h-px w-2 bg-[var(--line)]"></span>
+      <span class="h-px w-3 bg-[var(--line)]"></span>
+      <span class="h-px w-2 bg-[var(--line)]"></span>
+      <span id="rulerNeedle" class="h-0.5 w-6 bg-[var(--accent-ink)] transition-transform duration-150 ease-out"></span>
+      <span class="h-px w-2 bg-[var(--line)]"></span>
+      <span class="h-px w-3 bg-[var(--line)]"></span>
+      <span class="h-px w-2 bg-[var(--line)]"></span>
+      <span class="h-px w-4 bg-[var(--line-strong)]"></span>
+    </div>
+    <span class="hud-label text-[var(--faint)]">REL 0.1.3</span>
+  </aside>
 
-    <!-- HERO SECTION: Asymmetric, Content-First -->
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 md:pt-16 md:pb-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        
-        <!-- Left Column: Copy & Actions -->
-        <div class="lg:col-span-6 space-y-6">
-          
-          <div class="inline-flex items-center gap-2 text-xs font-mono text-slate-400 border border-surface-border rounded px-2.5 py-1 bg-surface-subtle">
-            <span class="w-2 h-2 rounded-full bg-accent"></span>
-            <span>Tauri 2.0 • 100% Rust Backend</span>
-            <span class="text-slate-600">|</span>
-            <span class="text-slate-300">&lt;15 MB RAM</span>
-          </div>
+  <main id="top" class="flex-1">
 
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15]">
-            An open-source desktop app store built on top of GitHub Releases.
-          </h1>
+    <!-- HERO SECTION -->
+    <section id="hero" class="relative overflow-hidden">
+      <div class="relative flex min-h-[calc(100svh-3rem)] flex-col">
 
-          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Finding binaries across hundreds of release pages is frustrating. Open Source Store lets you search, verify SHA-256 checksums, and manage open-source tools from a single lightweight desktop app.
-          </p>
+        <!-- Interactive Orbital Drafting Rings Canvas -->
+        <canvas id="draftingCanvas" aria-hidden="true" class="absolute inset-0 h-full w-full"></canvas>
 
-          <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
-            Our Rust <code class="text-slate-200 font-mono text-xs bg-surface-card px-1.5 py-0.5 rounded border border-surface-border">asset_score</code> engine automatically selects the right executable for your operating system and architecture, filtering out source tarballs, debug symbols, and checksum files.
-          </p>
+        <!-- Radial-Feathered Centered Column -->
+        <div class="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center px-6 py-20 md:px-10 md:py-12">
+          <div class="relative flex w-full max-w-2xl flex-col items-center text-center">
+            <div aria-hidden="true" class="hero-feather pointer-events-none absolute -inset-x-28 -inset-y-20"></div>
 
-          <!-- Action buttons -->
-          <div class="pt-2 flex flex-wrap items-center gap-3">
-            <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_x64-setup.exe" class="btn text-xs sm:text-sm font-semibold px-4 py-2.5 rounded bg-accent hover:bg-accent-hover text-white transition-colors flex items-center gap-2 shadow-sm">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Download for Windows (2.4 MB)</span>
-            </a>
-
-            <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="btn text-xs sm:text-sm font-medium px-4 py-2.5 rounded border-subtle bg-surface-subtle text-slate-200 hover:text-white hover:bg-surface-card transition-colors flex items-center gap-2">
-              <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i>
-              <span>Open Web Version</span>
-            </a>
-          </div>
-
-          <!-- Quick facts -->
-          <div class="pt-4 border-t border-surface-border/80 grid grid-cols-3 gap-4 text-xs font-mono">
-            <div>
-              <div class="text-slate-400">Curated Apps</div>
-              <div class="text-white font-semibold text-sm mt-0.5">200+ Repos</div>
+            <!-- Stretched Archivo Wordmark -->
+            <div class="relative w-full" style="container-type: inline-size;">
+              <div aria-hidden="true" class="hero-scrim pointer-events-none absolute -inset-x-[6%] -inset-y-[34%]"></div>
+              <div role="img" aria-label="OPENSTORE" class="relative whitespace-nowrap font-wordmark text-[var(--ink-strong)] select-none" style="font-size: 11.4cqw; line-height: 1;">OPENSTORE</div>
             </div>
-            <div>
-              <div class="text-slate-400">Installer Size</div>
-              <div class="text-white font-semibold text-sm mt-0.5">2.4 MB</div>
-            </div>
-            <div>
-              <div class="text-slate-400">Security Gate</div>
-              <div class="text-emerald-400 font-semibold text-sm mt-0.5">5 Gates</div>
-            </div>
-          </div>
 
-        </div>
+            <h1 class="relative mt-7 font-display text-3xl font-medium leading-[1.05] tracking-[-0.03em] text-[var(--ink-strong)] sm:text-4xl">
+              Capable open source distribution.
+            </h1>
 
-        <!-- Right Column: Interactive Screenshot Showcase -->
-        <div class="lg:col-span-6">
-          <div class="rounded-lg border-subtle bg-surface-subtle overflow-hidden shadow-2xl">
-            
-            <!-- Window Titlebar with Screen Tabs -->
-            <div class="bg-surface border-b border-surface-border px-3 py-2 flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
-                <span class="ml-2 text-xs font-mono text-slate-400">OpenStore Interface</span>
+            <p class="relative mt-4 max-w-lg text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+              Install, verify SHA-256 checksums, and update GitHub Releases natively in Rust and Tauri 2.0 under 15 MB RAM.
+            </p>
+
+            <!-- Dual Sharp CTAs -->
+            <div class="pointer-events-auto relative mt-8 flex w-full flex-col items-center gap-3">
+              <div class="flex w-full flex-col gap-3 max-sm:*:w-full sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
+                <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_x64-setup.exe" class="btn-press inline-flex h-12 items-center justify-center gap-2 bg-[var(--invert-bg)] px-6 hud-label font-bold text-[var(--invert-fg)] hover:opacity-80">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-4 w-4" aria-hidden="true">
+                    <path d="M12 17V3M6 11l6 6 6-6M19 21H5"/>
+                  </svg>
+                  <span>Download v0.1.3</span>
+                </a>
+                <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="btn-press invert-block inline-flex h-12 items-center justify-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-6 hud-label font-bold text-[var(--ink)] hover:border-transparent">
+                  <span>Open Web Demo</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5" aria-hidden="true">
+                    <path d="M7 7h10v10M7 17 17 7"/>
+                  </svg>
+                </a>
               </div>
-
-              <!-- Switcher Tabs -->
-              <div class="flex items-center gap-1 text-[11px] font-mono" id="screenTabs">
-                <button data-img="catalog" class="screen-tab active px-2 py-0.5 rounded bg-surface-card text-white border border-surface-border">Catalog</button>
-                <button data-img="details" class="screen-tab px-2 py-0.5 rounded text-slate-400 hover:text-white">Details</button>
-                <button data-img="categories" class="screen-tab px-2 py-0.5 rounded text-slate-400 hover:text-white">Sidebar</button>
-                <button data-img="installed" class="screen-tab px-2 py-0.5 rounded text-slate-400 hover:text-white">Installed</button>
-              </div>
-            </div>
-
-            <!-- Image Viewport -->
-            <div class="relative aspect-[16/10] bg-black/40 flex items-center justify-center overflow-hidden">
-              <img id="activeScreenshot" 
-                   src="https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png" 
-                   alt="Open Source Store app screenshot" 
-                   class="w-full h-full object-cover transition-opacity duration-200">
-            </div>
-
-            <!-- Screenshot Caption -->
-            <div class="p-3 border-t border-surface-border bg-surface text-xs text-slate-400 flex items-center justify-between">
-              <span id="screenshotCaption">Catalog view with real-time GitHub search API queries.</span>
-              <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline flex items-center gap-1 font-mono text-[11px]">
-                Try live in browser <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+              <a href="#download" class="mt-1 text-xs text-[var(--muted)] underline decoration-[var(--line-strong)] underline-offset-4 hover:text-[var(--ink)]">
+                All v0.1.3 installers (Windows .msi, macOS .dmg, Linux .deb/.rpm/.AppImage)
               </a>
             </div>
 
+            <!-- Metadata Strip -->
+            <div class="pointer-events-auto relative mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="hud-label flex items-center gap-1.5 text-[var(--faint)] hover:text-[var(--ink)]">
+                <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
+                  <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                </svg>
+                <span>Open source on GitHub</span>
+              </a>
+              <span class="hud-label text-[var(--faint)]">Windows x64 · macOS · Linux · MIT</span>
+              <span class="hud-label text-[var(--faint)]">204+ Curated Apps</span>
+            </div>
+
           </div>
         </div>
-
       </div>
     </section>
 
-    <!-- SECTION 2: HOW IT WORKS (Technical, Direct) -->
-    <section id="how-it-works" class="border-t border-surface-border bg-surface py-16">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        
-        <div class="max-w-2xl mb-12">
-          <div class="text-xs font-mono text-accent uppercase tracking-wider mb-1">Architecture</div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">How Open Source Store works</h2>
-          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
-            Unlike traditional package managers that depend on third-party formula submissions, Open Source Store talks directly to the official GitHub API and handles asset triage locally on your machine.
+    <!-- SECTION 01: THE PROBLEM & LIVE PREVIEW -->
+    <section id="preview" class="relative">
+      <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-[var(--line)]"></span>
+      <div class="relative mx-auto max-w-[1280px] border-x border-[var(--line)]">
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -left-[6px]"></span>
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -right-[5px]"></span>
+
+        <!-- Sticky Section Eyebrow -->
+        <div class="sticky top-12 z-30 border-y border-[var(--line)] glass-bar">
+          <div class="flex items-center justify-between gap-4 px-6 py-3 md:px-10">
+            <p class="hud-label text-[var(--muted)]">
+              <span class="text-[var(--faint)]">01</span>
+              <span aria-hidden="true" class="mx-2 text-[var(--faint)]">/</span>
+              <span>The Problem &amp; Demo</span>
+            </p>
+            <p class="hud-label hidden text-[var(--faint)] sm:block">Live Preview · 4 Desktop Views</p>
+          </div>
+        </div>
+
+        <!-- Asymmetric Split Grid -->
+        <div class="grid gap-px bg-[var(--line)] xl:grid-cols-12">
+
+          <!-- Left Column: Problem Statement & Share Bar -->
+          <div class="flex flex-col justify-between bg-[var(--bg)] p-6 md:p-10 xl:col-span-5">
+            <div>
+              <h2 class="font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] text-[var(--ink-strong)] sm:text-5xl">
+                One store. Zero release <span class="text-[var(--accent-ink)]">hunting</span>.
+              </h2>
+
+              <p class="mt-5 text-base leading-relaxed text-[var(--muted)]">
+                A typical GitHub release ships 15 to 30 assets with inconsistent naming, source tarballs, debug symbols, and detached checksums. Open Source Store queries upstream repositories directly, scores assets locally, and tracks installs in <code class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink)]">installed.json</code>.
+              </p>
+
+              <p class="mt-4 text-sm leading-relaxed text-[var(--faint)]">
+                No third-party formula wait times. When an author tags a release on GitHub, the store sees it immediately.
+              </p>
+
+              <div class="mt-7 flex flex-wrap gap-3">
+                <a href="#asset-score" class="btn-press inline-flex h-11 items-center justify-center bg-[var(--invert-bg)] px-5 hud-label font-bold text-[var(--invert-fg)] hover:opacity-80">
+                  Inspect asset_score
+                </a>
+                <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="btn-press invert-block inline-flex h-11 items-center justify-center gap-1.5 border border-[var(--line-strong)] bg-[var(--bg)] px-5 hud-label font-bold text-[var(--ink)] hover:border-transparent">
+                  <span>Try Web Demo</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5" aria-hidden="true">
+                    <path d="M7 7h10v10M7 17 17 7"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- 1px-Bordered Share / Copy Bar -->
+            <div class="mt-8 grid grid-cols-2 gap-px border border-[var(--line)] bg-[var(--line)] sm:flex sm:w-fit">
+              <span class="hud-label flex h-9 items-center justify-center bg-[var(--bg-sunken)] px-3 text-[var(--faint)]">Share</span>
+              <button id="copyPageLinkBtn" type="button" class="invert-block inline-flex h-9 w-full items-center justify-center gap-1.5 bg-[var(--bg)] px-3 hud-label font-bold text-[var(--muted)] hover:text-[var(--invert-fg)] sm:w-fit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5" aria-hidden="true">
+                  <rect width="13" height="13" x="9" y="9"/>
+                  <path d="M5 15H4V4h11v1"/>
+                </svg>
+                <span id="copyPageLinkLabel" aria-live="polite">Copy Link</span>
+              </button>
+              <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="invert-block inline-flex h-9 w-full items-center justify-center bg-[var(--bg)] px-3 hud-label font-bold text-[var(--muted)] hover:text-[var(--invert-fg)] sm:w-fit">GitHub</a>
+              <a href="https://dev.to/marlonferreira1800hue/i-built-an-open-source-app-store-on-top-of-github-releases-using-rust-and-tauri-20-1f1i" target="_blank" rel="noopener noreferrer" class="invert-block inline-flex h-9 w-full items-center justify-center bg-[var(--bg)] px-3 hud-label font-bold text-[var(--muted)] hover:text-[var(--invert-fg)] sm:w-fit">Dev.to</a>
+              <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="invert-block inline-flex h-9 w-full items-center justify-center bg-[var(--bg)] px-3 hud-label font-bold text-[var(--muted)] hover:text-[var(--invert-fg)] sm:w-fit">Web Demo</a>
+            </div>
+          </div>
+
+          <!-- Right Column: Real Screenshots Architectural Frame -->
+          <div class="flex flex-col justify-center bg-[var(--bg)] p-6 md:p-10 xl:col-span-7">
+            <div class="border border-[var(--line)] bg-[var(--bg-sunken)]">
+
+              <!-- Segmented Switcher Tabs -->
+              <div id="screenTabs" role="tablist" aria-label="Application Views" class="grid grid-cols-2 gap-px border-b border-[var(--line)] bg-[var(--line)] sm:grid-cols-4">
+                <button type="button" role="tab" aria-selected="true" data-img="catalog" class="screen-tab flex h-10 items-center justify-center bg-[var(--invert-bg)] px-3 hud-label font-bold text-[var(--invert-fg)] transition-colors duration-150">
+                  01 Catalog
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-img="details" class="screen-tab flex h-10 items-center justify-center bg-[var(--bg)] px-3 hud-label text-[var(--muted)] hover:text-[var(--ink)] transition-colors duration-150">
+                  02 Details
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-img="categories" class="screen-tab flex h-10 items-center justify-center bg-[var(--bg)] px-3 hud-label text-[var(--muted)] hover:text-[var(--ink)] transition-colors duration-150">
+                  03 Sidebar
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-img="installed" class="screen-tab flex h-10 items-center justify-center bg-[var(--bg)] px-3 hud-label text-[var(--muted)] hover:text-[var(--ink)] transition-colors duration-150">
+                  04 Installed
+                </button>
+              </div>
+
+              <!-- Sunken Viewport -->
+              <div class="relative aspect-[16/10] overflow-hidden bg-[#060607]">
+                <img
+                  id="activeScreenshot"
+                  src="https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png"
+                  alt="Open Source Store catalog and real-time GitHub search interface"
+                  class="h-full w-full object-cover transition-opacity duration-150"
+                >
+              </div>
+
+              <!-- Caption Strip -->
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] bg-[var(--bg)] px-4 py-3">
+                <p id="screenshotCaption" class="font-mono text-xs text-[var(--muted)]">
+                  Catalog view: 204 curated apps with real-time GitHub search API queries.
+                </p>
+                <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="hud-label inline-flex items-center gap-1 text-[var(--accent-ink)] hover:underline">
+                  <span>Open Live</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3 w-3" aria-hidden="true">
+                    <path d="M7 7h10v10M7 17 17 7"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: CURATED LINEUP -->
+    <section id="catalog" class="relative">
+      <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-[var(--line)]"></span>
+      <div class="relative mx-auto max-w-[1280px] border-x border-[var(--line)]">
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -left-[6px]"></span>
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -right-[5px]"></span>
+
+        <!-- Sticky Eyebrow -->
+        <div class="sticky top-12 z-30 border-y border-[var(--line)] glass-bar">
+          <div class="flex items-center justify-between gap-4 px-6 py-3 md:px-10">
+            <p class="hud-label text-[var(--muted)]">
+              <span class="text-[var(--faint)]">02</span>
+              <span aria-hidden="true" class="mx-2 text-[var(--faint)]">/</span>
+              <span>Curated Lineup</span>
+            </p>
+            <p class="hud-label hidden text-[var(--faint)] sm:block">204 Vetted Repositories · Direct Releases</p>
+          </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="border-b border-[var(--line)] px-6 py-12 md:px-10 md:py-16">
+          <h2 class="max-w-3xl font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] text-[var(--ink-strong)] sm:text-5xl md:text-6xl">
+            204 vetted apps. Zero <span class="text-[var(--accent-ink)]">middlemen</span>.
+          </h2>
+          <p class="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+            Every entry in <code class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink)]">data/curated.json</code> clears all five curation gates and installs directly from the upstream author's release tag.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          <div class="p-5 rounded-lg border-subtle bg-surface-subtle flex flex-col justify-between">
-            <div>
-              <div class="w-8 h-8 rounded bg-surface-card border border-surface-border flex items-center justify-center text-slate-200 font-mono text-xs mb-4">
-                01
-              </div>
-              <h3 class="text-base font-semibold text-white mb-2">Direct GitHub API Triage</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Queries <code class="font-mono text-slate-300">/repos/{owner}/{repo}/releases/latest</code> immediately when a developer tags a release. No waiting for downstream maintainers or stale repositories.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-surface-border/60 text-[11px] font-mono text-slate-500">
-              Module: src-tauri/src/catalog.rs
-            </div>
-          </div>
+        <!-- 4-Column Hairline Blueprint Grid (8 cells = exact 2x4 grid) -->
+        <div class="grid gap-px bg-[var(--line)] sm:grid-cols-2 xl:grid-cols-4">
 
-          <div class="p-5 rounded-lg border-subtle bg-surface-subtle flex flex-col justify-between">
-            <div>
-              <div class="w-8 h-8 rounded bg-surface-card border border-surface-border flex items-center justify-center text-slate-200 font-mono text-xs mb-4">
-                02
+          <!-- 01: uv -->
+          <a href="https://github.com/astral-sh/uv" target="_blank" rel="noopener noreferrer" class="app-uv group relative flex h-full flex-col bg-[var(--bg)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--app)] px-2 py-1 font-bold text-[#0b0b0c]">01</span>
+              <span class="hud-label truncate text-[var(--faint)]">Development</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>astral-sh/uv</span>
+                <span class="text-[var(--app-ink)]">92.6K ★</span>
               </div>
-              <h3 class="text-base font-semibold text-white mb-2">Streaming SHA-256 Gate</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Downloads compute cryptographic hashes on-the-fly. The hash is compared against the upstream author's published checksums manifest before any file is unpacked.
-              </p>
+              <svg viewBox="0 0 180 56" fill="none" class="my-auto h-12 w-full text-[var(--app-ink)]" aria-hidden="true">
+                <rect x="6" y="10" width="38" height="36" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="70" y="10" width="38" height="36" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+                <rect x="134" y="10" width="38" height="36" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M44 28h26M108 28h26" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="25" cy="28" r="5" fill="currentColor"/>
+                <circle cx="153" cy="28" r="5" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <div class="font-mono text-[10px] text-[var(--muted)]">TAG 0.13.10 · TRUST 95</div>
             </div>
-            <div class="mt-4 pt-3 border-t border-surface-border/60 text-[11px] font-mono text-slate-500">
-              Module: src-tauri/src/downloader.rs
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">uv</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Fast Python package and project manager compiled in Rust.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--app-ink)]">Apache-2.0</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.tar.gz</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.zip</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--muted)] group-hover:text-[var(--ink)]">
+                <span>View on GitHub</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
             </div>
-          </div>
+          </a>
 
-          <div class="p-5 rounded-lg border-subtle bg-surface-subtle flex flex-col justify-between">
-            <div>
-              <div class="w-8 h-8 rounded bg-surface-card border border-surface-border flex items-center justify-center text-slate-200 font-mono text-xs mb-4">
-                03
+          <!-- 02: Ollama -->
+          <a href="https://github.com/ollama/ollama" target="_blank" rel="noopener noreferrer" class="app-ollama group relative flex h-full flex-col bg-[var(--bg)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--app)] px-2 py-1 font-bold text-[#0b0b0c]">02</span>
+              <span class="hud-label truncate text-[var(--faint)]">Science / AI</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>ollama/ollama</span>
+                <span class="text-[var(--app-ink)]">188.1K ★</span>
               </div>
-              <h3 class="text-base font-semibold text-white mb-2">Local JSON Persistence</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">
-                Tracks state in a clean, declarative <code class="font-mono text-slate-300">installed.json</code> store. One click updates apps to newer versions, launches processes, or removes binaries cleanly.
-              </p>
+              <svg viewBox="0 0 180 56" fill="none" class="my-auto h-12 w-full text-[var(--app-ink)]" aria-hidden="true">
+                <circle cx="90" cy="28" r="18" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="90" cy="28" r="6" fill="currentColor"/>
+                <path d="M40 28h32M108 28h32M90 4v6M90 46v6" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+              </svg>
+              <div class="font-mono text-[10px] text-[var(--muted)]">TAG v0.40.18 · TRUST 90</div>
             </div>
-            <div class="mt-4 pt-3 border-t border-surface-border/60 text-[11px] font-mono text-slate-500">
-              Module: src-tauri/src/store.rs
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">Ollama</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Run open-weight language models locally on desktop and GPU hardware.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--app-ink)]">MIT</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.exe</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.dmg</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.tar.gz</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--muted)] group-hover:text-[var(--ink)]">
+                <span>View on GitHub</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
             </div>
-          </div>
+          </a>
+
+          <!-- 03: yt-dlp -->
+          <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener noreferrer" class="app-ytdlp group relative flex h-full flex-col bg-[var(--bg)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--app)] px-2 py-1 font-bold text-[#0b0b0c]">03</span>
+              <span class="hud-label truncate text-[var(--faint)]">Multimedia</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>yt-dlp/yt-dlp</span>
+                <span class="text-[var(--app-ink)]">210.7K ★</span>
+              </div>
+              <svg viewBox="0 0 180 56" fill="none" class="my-auto h-12 w-full text-[var(--app-ink)]" aria-hidden="true">
+                <path d="M24 12h132v32H24z" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+                <path d="M78 19l28 9-28 9V19z" fill="currentColor"/>
+                <path d="M36 38h28M116 38h28" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <div class="font-mono text-[10px] text-[var(--muted)]">TAG 2026.11.23 · TRUST 95</div>
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">yt-dlp</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Command-line audio and video extractor with published SHA2-256SUMS.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--app-ink)]">Unlicense</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.exe</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.zip</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.tar.gz</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--muted)] group-hover:text-[var(--ink)]">
+                <span>View on GitHub</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- 04: LocalSend -->
+          <a href="https://github.com/localsend/localsend" target="_blank" rel="noopener noreferrer" class="app-localsend group relative flex h-full flex-col bg-[var(--bg)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--app)] px-2 py-1 font-bold text-[#0b0b0c]">04</span>
+              <span class="hud-label truncate text-[var(--faint)]">Internet</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>localsend/localsend</span>
+                <span class="text-[var(--app-ink)]">100.8K ★</span>
+              </div>
+              <svg viewBox="0 0 180 56" fill="none" class="my-auto h-12 w-full text-[var(--app-ink)]" aria-hidden="true">
+                <rect x="26" y="14" width="28" height="28" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="126" y="14" width="28" height="28" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M54 22h72M126 34H54" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M118 18l8 4-8 4M62 30l-8 4 8 4" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <div class="font-mono text-[10px] text-[var(--muted)]">TAG v1.19.0 · TRUST 94</div>
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">LocalSend</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Encrypted file transfer over local networks with no cloud server.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--app-ink)]">Apache-2.0</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.exe</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.dmg</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.deb</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.AppImage</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--muted)] group-hover:text-[var(--ink)]">
+                <span>View on GitHub</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- 05: Logseq -->
+          <a href="https://github.com/logseq/logseq" target="_blank" rel="noopener noreferrer" class="app-logseq group relative flex h-full flex-col bg-[var(--bg)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--app)] px-2 py-1 font-bold text-[#0b0b0c]">05</span>
+              <span class="hud-label truncate text-[var(--faint)]">Office</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>logseq/logseq</span>
+                <span class="text-[var(--app-ink)]">45.7K ★</span>
+              </div>
+              <svg viewBox="0 0 180 56" fill="none" class="my-auto h-12 w-full text-[var(--app-ink)]" aria-hidden="true">
+                <line x1="48" y1="16" x2="90" y2="28" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+                <line x1="48" y1="40" x2="90" y2="28" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+                <line x1="90" y1="28" x2="136" y2="18" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+                <line x1="90" y1="28" x2="136" y2="40" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+                <circle cx="48" cy="16" r="5" stroke="currentColor" stroke-width="1.5" fill="var(--bg-sunken)"/>
+                <circle cx="48" cy="40" r="5" stroke="currentColor" stroke-width="1.5" fill="var(--bg-sunken)"/>
+                <circle cx="90" cy="28" r="7" fill="currentColor"/>
+                <circle cx="136" cy="18" r="5" stroke="currentColor" stroke-width="1.5" fill="var(--bg-sunken)"/>
+                <circle cx="136" cy="40" r="5" stroke="currentColor" stroke-width="1.5" fill="var(--bg-sunken)"/>
+              </svg>
+              <div class="font-mono text-[10px] text-[var(--muted)]">TAG 2.0.2 · TRUST 92</div>
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">Logseq</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Local-first knowledge graph and markdown outliner on your filesystem.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--app-ink)]">AGPL-3.0</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.dmg</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.AppImage</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.exe</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--muted)] group-hover:text-[var(--ink)]">
+                <span>View on GitHub</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- 06: RustDesk -->
+          <a href="https://github.com/rustdesk/rustdesk" target="_blank" rel="noopener noreferrer" class="app-rustdesk group relative flex h-full flex-col bg-[var(--bg)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--app)] px-2 py-1 font-bold text-[#0b0b0c]">06</span>
+              <span class="hud-label truncate text-[var(--faint)]">Remote Desktop</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>rustdesk/rustdesk</span>
+                <span class="text-[var(--app-ink)]">131.5K ★</span>
+              </div>
+              <svg viewBox="0 0 180 56" fill="none" class="my-auto h-12 w-full text-[var(--app-ink)]" aria-hidden="true">
+                <rect x="34" y="10" width="76" height="36" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="70" y="18" width="76" height="28" stroke="currentColor" stroke-opacity="0.55" fill="var(--bg-sunken)" stroke-width="1.5"/>
+                <path d="M84 32h48" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <div class="font-mono text-[10px] text-[var(--muted)]">TAG 1.5.3 · RUST CORE</div>
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">RustDesk</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Self-hostable open-source remote desktop built with a Rust core.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--app-ink)]">AGPL-3.0</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.msi</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.dmg</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.deb</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.AppImage</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--muted)] group-hover:text-[var(--ink)]">
+                <span>View on GitHub</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- 07: ripgrep -->
+          <a href="https://github.com/BurntSushi/ripgrep" target="_blank" rel="noopener noreferrer" class="app-ripgrep group relative flex h-full flex-col bg-[var(--bg)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--app)] px-2 py-1 font-bold text-[#0b0b0c]">07</span>
+              <span class="hud-label truncate text-[var(--faint)]">CLI Search</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>BurntSushi/ripgrep</span>
+                <span class="text-[var(--app-ink)]">70.3K ★</span>
+              </div>
+              <svg viewBox="0 0 180 56" fill="none" class="my-auto h-12 w-full text-[var(--app-ink)]" aria-hidden="true">
+                <path d="M24 14h92M24 28h132M24 42h74" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
+                <rect x="64" y="22" width="44" height="12" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <div class="font-mono text-[10px] text-[var(--muted)]">TAG 16.0.0 · TRUST 89</div>
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">ripgrep</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Recursive regex line search respecting gitignore rules, written in Rust.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--app-ink)]">Unlicense</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.deb</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.tar.gz</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">.zip</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--muted)] group-hover:text-[var(--ink)]">
+                <span>View on GitHub</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
+            </div>
+          </a>
+
+          <!-- 08: Full 204+ Vetted Catalog Card -->
+          <a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/data/curated.json" target="_blank" rel="noopener noreferrer" class="app-catalog group relative flex h-full flex-col bg-[var(--bg-raised)]">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-[var(--app)] transition-transform duration-300 group-hover:scale-x-100"></span>
+            <div class="flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-3">
+              <span class="hud-label bg-[var(--invert-bg)] px-2 py-1 font-bold text-[var(--invert-fg)]">204+</span>
+              <span class="hud-label truncate text-[var(--faint)]">10 Categories</span>
+            </div>
+            <div class="blueprint-grid relative flex aspect-[16/10] flex-col justify-between overflow-hidden border-b border-[var(--line)] bg-[var(--bg-sunken)] p-5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-[var(--faint)]">
+                <span>data/curated.json</span>
+                <span class="text-[var(--accent-ink)]">LIVE INDEX</span>
+              </div>
+              <div class="my-auto font-display text-4xl font-bold tracking-[-0.04em] text-[var(--ink-strong)]">
+                204<span class="text-[var(--accent-ink)]">+</span>
+              </div>
+              <div class="font-mono text-[10px] text-[var(--muted)]">DEV · AI · OFFICE · SECURITY · CLI</div>
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+              <h3 class="font-display text-2xl font-medium tracking-[-0.03em] text-[var(--ink-strong)]">204+ Vetted Tools</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">Explore the full curated JSON catalog or query any public GitHub repo via live search.</p>
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--accent-ink)]">curated.json</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">search_apps</span>
+              </div>
+              <span class="hud-label mt-auto flex items-center gap-1.5 pt-6 text-[var(--ink)] group-hover:text-[var(--accent-ink)]">
+                <span>Inspect Curated List</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"/>
+                </svg>
+              </span>
+            </div>
+          </a>
 
         </div>
-
       </div>
     </section>
 
-    <!-- SECTION 3: THE asset_score HEURISTIC INSPECTOR -->
-    <section id="asset-score" class="border-t border-surface-border bg-surface-subtle py-16">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          
-          <div class="lg:col-span-5 space-y-4">
-            <div class="text-xs font-mono text-accent uppercase tracking-wider">Asset Resolution Engine</div>
-            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">The asset_score Heuristic</h2>
-            <p class="text-slate-300 text-sm leading-relaxed">
-              A single GitHub release often contains 15 to 30 assets named with inconsistent conventions: <code class="font-mono text-xs text-slate-200">_setup.exe</code>, <code class="font-mono text-xs text-slate-200">-x86_64.AppImage</code>, <code class="font-mono text-xs text-slate-200">-darwin-arm64.tar.gz</code>, plus debug symbols and detached signatures.
+    <!-- SECTION 03: ASSET_SCORE ENGINE -->
+    <section id="asset-score" class="relative">
+      <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-[var(--line)]"></span>
+      <div class="relative mx-auto max-w-[1280px] border-x border-[var(--line)]">
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -left-[6px]"></span>
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -right-[5px]"></span>
+
+        <!-- Sticky Eyebrow -->
+        <div class="sticky top-12 z-30 border-y border-[var(--line)] glass-bar">
+          <div class="flex items-center justify-between gap-4 px-6 py-3 md:px-10">
+            <p class="hud-label text-[var(--muted)]">
+              <span class="text-[var(--faint)]">03</span>
+              <span aria-hidden="true" class="mx-2 text-[var(--faint)]">/</span>
+              <span>asset_score Engine</span>
             </p>
-            <p class="text-slate-400 text-xs leading-relaxed">
-              Implemented in <code class="font-mono text-xs text-slate-300">src-tauri/src/platform.rs</code>, our scoring engine runs word-boundary tests, checks architecture compatibility, prefers native installers over archives, and automatically excludes 32 unsupported extensions.
+            <p class="hud-label hidden text-[var(--faint)] sm:block">src-tauri/src/platform.rs · Interactive Inspector</p>
+          </div>
+        </div>
+
+        <!-- Split Inspector Layout -->
+        <div class="grid gap-px bg-[var(--line)] xl:grid-cols-12">
+
+          <!-- Left Column: Scoring Rules -->
+          <div class="bg-[var(--bg)] p-6 md:p-10 xl:col-span-5">
+            <h2 class="font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] text-[var(--ink-strong)] sm:text-5xl">
+              Deterministic <span class="text-[var(--accent-ink)]">asset_score</span>.
+            </h2>
+
+            <p class="mt-5 text-base leading-relaxed text-[var(--muted)]">
+              Implemented in <code class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink)]">src-tauri/src/platform.rs</code>, the scorer runs word-boundary OS matching, checks CPU architecture compatibility, prioritizes native installers over archives, and drops 32 blocked extensions.
             </p>
 
-            <!-- Rules Summary -->
-            <div class="space-y-2 pt-2 text-xs font-mono text-slate-300">
-              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between">
-                <span>Exact OS word boundary match</span>
-                <span class="text-accent font-semibold">+40 pts</span>
+            <!-- Exact Score Rows -->
+            <div class="mt-8 grid gap-px border border-[var(--line)] bg-[var(--line)] font-mono text-xs">
+              <div class="flex items-center justify-between bg-[var(--bg-sunken)] px-4 py-2.5 hud-label text-[var(--faint)]">
+                <span>Heuristic Rule</span>
+                <span>Weight</span>
               </div>
-              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between">
-                <span>Architecture match (x86_64 / aarch64)</span>
-                <span class="text-accent font-semibold">+30 pts</span>
+              <div class="flex items-center justify-between bg-[var(--bg)] px-4 py-3 text-[var(--ink)]">
+                <span>Exact OS boundary match</span>
+                <span class="font-bold text-[var(--accent-ink)]">+40 OS</span>
               </div>
-              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between">
-                <span>Native setup/installer (.msi, .dmg, .deb)</span>
-                <span class="text-accent font-semibold">+25 pts</span>
+              <div class="flex items-center justify-between bg-[var(--bg)] px-4 py-3 text-[var(--ink)]">
+                <span>CPU architecture (x86_64 / aarch64)</span>
+                <span class="font-bold text-[var(--accent-ink)]">+30 Arch</span>
               </div>
-              <div class="p-2.5 rounded bg-surface border-subtle flex items-center justify-between text-slate-400">
-                <span>Source archive / non-binary extension</span>
-                <span class="text-red-400 font-semibold">0 pts (dropped)</span>
+              <div class="flex items-center justify-between bg-[var(--bg)] px-4 py-3 text-[var(--ink)]">
+                <span>Native installer (.msi, .deb, .dmg)</span>
+                <span class="font-bold text-[var(--accent-ink)]">+25 Installer</span>
+              </div>
+              <div class="flex items-center justify-between bg-[var(--bg)] px-4 py-3 text-[var(--muted)]">
+                <span>Portable archive (.zip, .tar.gz)</span>
+                <span class="font-bold text-[var(--ink)]">+15 Archive</span>
+              </div>
+              <div class="flex items-center justify-between bg-[var(--bg)] px-4 py-3 text-[var(--muted)]">
+                <span>Checksums, source, 32 blocked exts</span>
+                <span class="font-bold text-[var(--danger)]">DROP</span>
               </div>
             </div>
           </div>
 
-          <!-- Interactive Simulator / Inspector -->
-          <div class="lg:col-span-7">
-            <div class="p-5 rounded-lg border-subtle bg-surface shadow-lg">
-              
-              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-3 mb-3 border-b border-surface-border gap-2">
+          <!-- Right Column: Drafting-Instrument Simulator -->
+          <div class="bg-[var(--bg)] p-6 md:p-10 xl:col-span-7">
+            <div class="border border-[var(--line)] bg-[var(--bg-raised)]">
+
+              <!-- Instrument Toolbar -->
+              <div class="flex flex-col justify-between gap-4 border-b border-[var(--line)] bg-[var(--bg-sunken)] px-5 py-4 sm:flex-row sm:items-center">
                 <div>
-                  <div class="text-xs font-semibold text-white">Live Decision Simulator</div>
-                  <div class="text-[11px] font-mono text-slate-400">Evaluating release: ripgrep 14.1.1</div>
+                  <div class="hud-label text-[var(--faint)]">Specimen // Release Triage</div>
+                  <div class="mt-1 font-mono text-xs font-medium text-[var(--ink-strong)]">
+                    ripgrep 14.1.1 <span id="simWinnerSummary" class="ml-2 text-[var(--accent-ink)]"></span>
+                  </div>
                 </div>
 
-                <!-- Selectors -->
-                <div class="flex items-center gap-2">
-                  <select id="simOs" aria-label="Target OS" class="bg-surface-subtle text-xs font-mono text-slate-200 border-subtle rounded px-2 py-1 focus:outline-none">
-                    <option value="windows">Target: Windows</option>
-                    <option value="linux">Target: Linux</option>
-                    <option value="macos">Target: macOS</option>
+                <!-- OS / Arch Controls -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="simOs" aria-label="Target Operating System" class="border border-[var(--line-strong)] bg-[var(--bg)] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink)] focus:outline-none">
+                    <option value="windows">OS: Windows</option>
+                    <option value="linux">OS: Linux</option>
+                    <option value="macos">OS: macOS</option>
                   </select>
 
-                  <select id="simArch" aria-label="Target Architecture" class="bg-surface-subtle text-xs font-mono text-slate-200 border-subtle rounded px-2 py-1 focus:outline-none">
+                  <select id="simArch" aria-label="Target Architecture" class="border border-[var(--line-strong)] bg-[var(--bg)] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink)] focus:outline-none">
                     <option value="x86_64">Arch: x86_64</option>
                     <option value="aarch64">Arch: aarch64</option>
                   </select>
                 </div>
               </div>
 
-              <!-- List of evaluated assets -->
-              <div id="simAssetOutput" class="space-y-1.5 font-mono text-xs max-h-[320px] overflow-y-auto pr-1">
-                <!-- Dynamically populated -->
+              <!-- Evaluated Asset Rows -->
+              <div id="simAssetOutput" class="divide-y divide-[var(--line)] font-mono text-xs" aria-live="polite">
+                <!-- Populated by JavaScript -->
               </div>
 
             </div>
           </div>
 
         </div>
-
       </div>
     </section>
 
-    <!-- SECTION 4: THE 5 SAFETY & CURATION GATES -->
-    <section id="security-gates" class="border-t border-surface-border bg-surface py-16">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        
-        <div class="max-w-2xl mb-10">
-          <div class="text-xs font-mono text-accent uppercase tracking-wider mb-1">Quality Assurance</div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">The 5 Curation & Safety Gates</h2>
-          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
-            Defined in <code class="font-mono text-xs text-slate-300">data/curation-policy.json</code>, every catalog app and search result must pass 5 automated verification criteria before write-to-disk.
+    <!-- SECTION 04: 5 SAFETY GATES & PRINCIPLES -->
+    <section id="gates" class="relative">
+      <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-[var(--line)]"></span>
+      <div class="relative mx-auto max-w-[1280px] border-x border-[var(--line)]">
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -left-[6px]"></span>
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -right-[5px]"></span>
+
+        <!-- Sticky Eyebrow -->
+        <div class="sticky top-12 z-30 border-y border-[var(--line)] glass-bar">
+          <div class="flex items-center justify-between gap-4 px-6 py-3 md:px-10">
+            <p class="hud-label text-[var(--muted)]">
+              <span class="text-[var(--faint)]">04</span>
+              <span aria-hidden="true" class="mx-2 text-[var(--faint)]">/</span>
+              <span>5 Safety Gates</span>
+            </p>
+            <p class="hud-label hidden text-[var(--faint)] sm:block">data/curation-policy.json · Hardened Install</p>
+          </div>
+        </div>
+
+        <!-- Intro Header -->
+        <div class="border-b border-[var(--line)] px-6 py-12 md:px-10 md:py-16">
+          <h2 class="max-w-3xl font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] text-[var(--ink-strong)] sm:text-5xl md:text-6xl">
+            Built the <span class="text-[var(--accent-ink)]">verified</span> way.
+          </h2>
+          <p class="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+            Every curated entry and live search result clears five automated gates defined in <code class="border border-[var(--line)] bg-[var(--bg-sunken)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink)]">data/curation-policy.json</code> before any binary touches disk.
           </p>
         </div>
 
-        <!-- Structured Spec Table -->
-        <div class="border-subtle rounded-lg overflow-x-auto bg-surface-subtle">
-          <table class="w-full text-left text-xs font-mono">
-            <thead>
-              <tr class="border-b border-surface-border bg-surface text-slate-400">
-                <th class="py-3 px-4 font-semibold">Gate</th>
-                <th class="py-3 px-4 font-semibold">Verification Check</th>
-                <th class="py-3 px-4 font-semibold">Curated Threshold</th>
-                <th class="py-3 px-4 font-semibold">Live Search Threshold</th>
-                <th class="py-3 px-4 font-semibold text-right">Protection</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-surface-border/60 text-slate-300 font-sans">
-              <tr>
-                <td class="py-3 px-4 font-mono text-slate-400">Gate 01</td>
-                <td class="py-3 px-4 font-medium text-white">Repository & Owner Age</td>
-                <td class="py-3 px-4 font-mono text-xs">&ge; 180 days (repo) / 365d (owner)</td>
-                <td class="py-3 px-4 font-mono text-xs">&ge; 90 days</td>
-                <td class="py-3 px-4 text-slate-400 text-right">Anti-typosquatting & copycat scams</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-mono text-slate-400">Gate 02</td>
-                <td class="py-3 px-4 font-medium text-white">Social Proof & Downloads</td>
-                <td class="py-3 px-4 font-mono text-xs">&ge; 3,000 stars / &ge; 5,000 downloads</td>
-                <td class="py-3 px-4 font-mono text-xs">&ge; 1,000 stars / &ge; 500 downloads</td>
-                <td class="py-3 px-4 text-slate-400 text-right">Filters bot-inflated star farms</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-mono text-slate-400">Gate 03</td>
-                <td class="py-3 px-4 font-medium text-white">Release Cadence & Maintenance</td>
-                <td class="py-3 px-4 font-mono text-xs">Push &le; 180d, Release &le; 365d, &ge; 3 releases</td>
-                <td class="py-3 px-4 font-mono text-xs">Push &le; 365d, Release &le; 730d</td>
-                <td class="py-3 px-4 text-slate-400 text-right">Rejects abandoned or dead code</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-mono text-slate-400">Gate 04</td>
-                <td class="py-3 px-4 font-medium text-white">27 Approved SPDX Licenses</td>
-                <td class="py-3 px-4 font-mono text-xs">OSI-approved (MIT, Apache, GPL, BSD, etc.)</td>
-                <td class="py-3 px-4 font-mono text-xs">Strict allowlist</td>
-                <td class="py-3 px-4 text-slate-400 text-right">Prevents proprietary lock-in</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4 font-mono text-slate-400">Gate 05</td>
-                <td class="py-3 px-4 font-medium text-white">Streaming SHA-256 Checksum</td>
-                <td class="py-3 px-4 font-mono text-xs">Byte-for-byte manifest match</td>
-                <td class="py-3 px-4 font-mono text-xs">Manifest verified before disk write</td>
-                <td class="py-3 px-4 text-slate-400 text-right">Guarantees binary integrity</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <!-- 3x2 Principles & 5 Safety Gates Grid -->
+        <ol class="grid gap-px bg-[var(--line)] md:grid-cols-3">
 
-        <div class="mt-4 flex items-center justify-between text-xs text-slate-500 font-mono">
-          <span>Blocked dangerous extensions: .bat, .ps1, .vbs, .cmd, .scr, .sh, .py, .apk, .sig</span>
-          <a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/data/curation-policy.json" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white underline">
-            View curation-policy.json on GitHub &rarr;
+          <!-- 01: Repo Age -->
+          <li class="flex flex-col bg-[var(--bg)] p-6 md:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <span class="flex h-10 w-10 items-center justify-center border border-[var(--line)] text-[var(--accent-ink)]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+              </span>
+              <span class="hud-label text-[var(--faint)]">01</span>
+            </div>
+            <h3 class="mt-6 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Repository &amp; Owner Age</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Blocks fresh typosquatting clones and newly spun-up copycat accounts before they surface in search.
+            </p>
+            <div class="mt-auto pt-5 flex flex-wrap gap-1.5">
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)]">Curated: &ge; 180d repo / 365d owner</span>
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]">Live: &ge; 90d</span>
+            </div>
+          </li>
+
+          <!-- 02: Stars & Signal -->
+          <li class="flex flex-col bg-[var(--bg)] p-6 md:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <span class="flex h-10 w-10 items-center justify-center border border-[var(--line)] text-[var(--accent-ink)]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+                  <path d="M3 17l6-6 4 4 8-8"/>
+                  <path d="M17 7h4v4"/>
+                </svg>
+              </span>
+              <span class="hud-label text-[var(--faint)]">02</span>
+            </div>
+            <h3 class="mt-6 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Stars &amp; Release Signal</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Cross-checks stargazer counts against actual binary download volume to filter bot-inflated repositories.
+            </p>
+            <div class="mt-auto pt-5 flex flex-wrap gap-1.5">
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)]">Curated: &ge; 3k ★ / 5k dl</span>
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]">Live: &ge; 1k ★ / 500 dl</span>
+            </div>
+          </li>
+
+          <!-- 03: Maintenance Cadence -->
+          <li class="flex flex-col bg-[var(--bg)] p-6 md:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <span class="flex h-10 w-10 items-center justify-center border border-[var(--line)] text-[var(--accent-ink)]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 16h5v5"/>
+                </svg>
+              </span>
+              <span class="hud-label text-[var(--faint)]">03</span>
+            </div>
+            <h3 class="mt-6 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Maintenance Cadence</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Requires recent commit pushes, active releases, and a multi-release history so abandoned forks stay out.
+            </p>
+            <div class="mt-auto pt-5 flex flex-wrap gap-1.5">
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)]">Push &le; 180d · Rel &le; 365d</span>
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]">&ge; 3 Releases</span>
+            </div>
+          </li>
+
+          <!-- 04: 27 SPDX Licenses -->
+          <li class="flex flex-col bg-[var(--bg)] p-6 md:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <span class="flex h-10 w-10 items-center justify-center border border-[var(--line)] text-[var(--accent-ink)]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+                  <path d="M14 2H6v20h12V8z"/>
+                  <path d="M14 2v6h6M9 13h6M9 17h4"/>
+                </svg>
+              </span>
+              <span class="hud-label text-[var(--faint)]">04</span>
+            </div>
+            <h3 class="mt-6 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">27 SPDX Licenses</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Enforces an explicit OSI and open-license allowlist including MIT, Apache-2.0, GPL-3.0, BSD, MPL-2.0, and Unlicense.
+            </p>
+            <div class="mt-auto pt-5 flex flex-wrap gap-1.5">
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)]">27 Approved SPDX IDs</span>
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]">Strict Allowlist</span>
+            </div>
+          </li>
+
+          <!-- 05: Streaming SHA-256 -->
+          <li class="flex flex-col bg-[var(--bg)] p-6 md:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <span class="flex h-10 w-10 items-center justify-center border border-[var(--line)] text-[var(--accent-ink)]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+              </span>
+              <span class="hud-label text-[var(--faint)]">05</span>
+            </div>
+            <h3 class="mt-6 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Streaming SHA-256</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Computes cryptographic hashes in <code class="font-mono text-xs text-[var(--ink)]">downloader.rs</code> during transfer and rejects 32 dangerous script and mobile extensions.
+            </p>
+            <div class="mt-auto pt-5 flex flex-wrap gap-1.5">
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)]">Manifest Match</span>
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]">5 Allowed Hosts</span>
+            </div>
+          </li>
+
+          <!-- 06: Local installed.json Lifecycle -->
+          <li class="flex flex-col bg-[var(--bg)] p-6 md:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <span class="flex h-10 w-10 items-center justify-center border border-[var(--line)] text-[var(--accent-ink)]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+                  <path d="M2 11.5V18h20v-6.5L18.5 5h-13L2 11.5z"/>
+                  <path d="M2 12h20M6 15h.01M10 15h.01"/>
+                </svg>
+              </span>
+              <span class="hud-label text-[var(--faint)]">06</span>
+            </div>
+            <h3 class="mt-6 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Local <code class="font-mono text-xl">installed.json</code></h3>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+              Tracks every install in <code class="font-mono text-xs text-[var(--ink)]">store.rs</code> so one click launches binaries, checks newer GitHub tags, or removes files cleanly.
+            </p>
+            <div class="mt-auto pt-5 flex flex-wrap gap-1.5">
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink)]">Install · Open · Update</span>
+              <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]">Clean Uninstall</span>
+            </div>
+          </li>
+
+        </ol>
+
+        <!-- Blocked Extensions Policy Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] bg-[var(--bg-sunken)] px-6 py-4 md:px-10">
+          <p class="font-mono text-[11px] text-[var(--faint)]">
+            BLOCKED EXTENSIONS (32): .ps1 · .bat · .cmd · .vbs · .scr · .sh · .py · .apk · .ipa · .sig · .asc
+          </p>
+          <a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/data/curation-policy.json" target="_blank" rel="noopener noreferrer" class="hud-label inline-flex items-center gap-1.5 text-[var(--ink)] hover:text-[var(--accent-ink)]">
+            <span>View curation-policy.json</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5" aria-hidden="true">
+              <path d="M7 7h10v10M7 17 17 7"/>
+            </svg>
           </a>
         </div>
 
       </div>
     </section>
 
-    <!-- SECTION 5: PERFORMANCE & DOWNLOADS -->
-    <section id="downloads" class="border-t border-surface-border bg-surface-subtle py-16">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        
-        <div class="max-w-2xl mb-10">
-          <div class="text-xs font-mono text-accent uppercase tracking-wider mb-1">Releases</div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Downloads & Source</h2>
-          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
-            Run the precompiled Windows installer or build directly from source using Cargo and Tauri CLI.
+    <!-- SECTION 05: ARCHITECTURE & DOWNLOADS -->
+    <section id="download" class="relative">
+      <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-[var(--line)]"></span>
+      <div class="relative mx-auto max-w-[1280px] border-x border-[var(--line)]">
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -left-[6px]"></span>
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -right-[5px]"></span>
+
+        <!-- Sticky Eyebrow -->
+        <div class="sticky top-12 z-30 border-y border-[var(--line)] glass-bar">
+          <div class="flex items-center justify-between gap-4 px-6 py-3 md:px-10">
+            <p class="hud-label text-[var(--muted)]">
+              <span class="text-[var(--faint)]">05</span>
+              <span aria-hidden="true" class="mx-2 text-[var(--faint)]">/</span>
+              <span>Architecture &amp; Downloads</span>
+            </p>
+            <p class="hud-label hidden text-[var(--faint)] sm:block">Pure Rust · Tauri 2.0 · v0.1.3</p>
+          </div>
+        </div>
+
+        <!-- Sunken Showcase Block (Instrument Serif Italic Accent) -->
+        <div class="flex flex-col items-center border-b border-[var(--line)] bg-[var(--bg-sunken)] px-6 py-16 text-center md:px-10 md:py-24">
+          <p class="hud-label text-[var(--accent-ink)]">Built in pure Rust</p>
+          <h2 class="mt-6 max-w-3xl font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] text-[var(--ink-strong)] sm:text-5xl md:text-6xl">
+            Native desktop tools <span class="font-serif italic font-normal">without the bloat</span>.
+          </h2>
+          <p class="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+            Instead of bundling Chromium, Open Source Store splits API triage (<code class="font-mono text-sm text-[var(--ink)]">catalog.rs</code>), streaming SHA-256 verification (<code class="font-mono text-sm text-[var(--ink)]">downloader.rs</code>), and local state (<code class="font-mono text-sm text-[var(--ink)]">store.rs</code>) inside a 2.4 MB Tauri 2.0 binary.
           </p>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          
-          <!-- Windows Card -->
-          <div class="p-6 rounded-lg border-subtle bg-surface flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-4">
-                <i data-lucide="monitor" class="w-6 h-6 text-white"></i>
-                <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-subtle text-slate-300 border-subtle">v0.1.3</span>
-              </div>
-              <h3 class="text-base font-semibold text-white mb-1">Windows (x64)</h3>
-              <p class="text-xs text-slate-400 mb-6">Official standalone setup installer. Weighs only 2.4 MB on disk.</p>
+          <!-- Real Rust Backend Module Cells -->
+          <div class="mt-9 grid w-full max-w-3xl gap-px border border-[var(--line)] bg-[var(--line)] text-left sm:grid-cols-3">
+            <div class="bg-[var(--bg)] p-4">
+              <div class="hud-label text-[var(--accent-ink)]">catalog.rs</div>
+              <p class="mt-1.5 font-mono text-xs text-[var(--muted)]">GitHub API client + 30m local cache TTL.</p>
             </div>
-            <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_x64-setup.exe" class="btn text-xs font-semibold py-2 px-3 rounded bg-accent hover:bg-accent-hover text-white text-center transition-colors">
-              Download OpenStore_0.1.3.exe
-            </a>
-          </div>
-
-          <!-- Web App Card -->
-          <div class="p-6 rounded-lg border-subtle bg-surface flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-4">
-                <i data-lucide="globe" class="w-6 h-6 text-emerald-400"></i>
-                <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-800/40">Zero Install</span>
-              </div>
-              <h3 class="text-base font-semibold text-white mb-1">Browser Version</h3>
-              <p class="text-xs text-slate-400 mb-6">Explore the curated catalog and test live GitHub search directly in your browser.</p>
+            <div class="bg-[var(--bg)] p-4">
+              <div class="hud-label text-[var(--accent-ink)]">downloader.rs</div>
+              <p class="mt-1.5 font-mono text-xs text-[var(--muted)]">Streaming transfer + SHA-256 digest gate.</p>
             </div>
-            <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="btn text-xs font-semibold py-2 px-3 rounded border-subtle bg-surface-subtle hover:bg-surface-card text-white text-center transition-colors flex items-center justify-center gap-1.5">
-              <span>Open in Browser</span>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-            </a>
-          </div>
-
-          <!-- Source / Cargo Card -->
-          <div class="p-6 rounded-lg border-subtle bg-surface flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-4">
-                <i data-lucide="terminal" class="w-6 h-6 text-slate-400"></i>
-                <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-subtle text-slate-300 border-subtle">Rust &gt;= 1.77</span>
-              </div>
-              <h3 class="text-base font-semibold text-white mb-1">Build from Source</h3>
-              <p class="text-xs text-slate-400 mb-6">Compile for Linux, macOS, or Windows using Tauri dev tooling.</p>
+            <div class="bg-[var(--bg)] p-4">
+              <div class="hud-label text-[var(--accent-ink)]">store.rs</div>
+              <p class="mt-1.5 font-mono text-xs text-[var(--muted)]">Declarative installed.json persistence.</p>
             </div>
-            <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="btn text-xs font-semibold py-2 px-3 rounded border-subtle bg-surface-subtle hover:bg-surface-card text-white text-center transition-colors">
-              View Repository
-            </a>
-          </div>
-
-        </div>
-
-        <!-- Terminal Quickstart -->
-        <div class="p-4 rounded-lg border-subtle bg-surface text-xs font-mono">
-          <div class="flex items-center justify-between text-slate-400 mb-2">
-            <span>Local Development Quickstart</span>
-            <button id="copySnippetBtn" class="text-accent hover:underline flex items-center gap-1 text-[11px]">
-              <i data-lucide="copy" class="w-3 h-3"></i> <span id="copySnippetLabel">Copy commands</span>
-            </button>
-          </div>
-          <div class="p-3 rounded bg-[#07080b] text-slate-200 overflow-x-auto leading-relaxed border border-surface-border">
-            <span class="text-slate-500"># Clone and run the Tauri desktop app</span><br>
-            git clone https://github.com/marlonferreira1800-hue/open-source-store.git<br>
-            cd open-source-store &amp;&amp; npm install<br>
-            npm run tauri:dev
           </div>
         </div>
 
+        <!-- Direct Downloads & Source Grid -->
+        <div class="grid gap-px bg-[var(--line)] lg:grid-cols-3">
+
+          <!-- Cell 1: v0.1.3 Desktop Binaries -->
+          <div class="flex flex-col justify-between bg-[var(--bg)] p-6 md:p-8">
+            <div>
+              <div class="flex items-center justify-between border-b border-[var(--line)] pb-4">
+                <span class="hud-label text-[var(--ink-strong)]">Desktop Binaries</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--accent-ink)]">v0.1.3</span>
+              </div>
+              <h3 class="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Precompiled Installers</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                Grab the Windows setup executable (2.4 MB) or direct release builds for macOS Apple Silicon and Linux.
+              </p>
+
+              <!-- Exact v0.1.3 Asset Table -->
+              <div class="mt-5 divide-y divide-[var(--line)] border border-[var(--line)] bg-[var(--bg-sunken)] font-mono text-[11px]">
+                <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_x64_en-US.msi" class="flex items-center justify-between px-3 py-2 text-[var(--muted)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">
+                  <span>Windows x64 (.msi)</span><span>3.1 MB</span>
+                </a>
+                <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_aarch64.dmg" class="flex items-center justify-between px-3 py-2 text-[var(--muted)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">
+                  <span>macOS Apple Silicon (.dmg)</span><span>2.8 MB</span>
+                </a>
+                <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_amd64.deb" class="flex items-center justify-between px-3 py-2 text-[var(--muted)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">
+                  <span>Linux Debian / Ubuntu (.deb)</span><span>3.4 MB</span>
+                </a>
+                <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore-0.1.3-1.x86_64.rpm" class="flex items-center justify-between px-3 py-2 text-[var(--muted)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">
+                  <span>Linux Fedora / RHEL (.rpm)</span><span>3.4 MB</span>
+                </a>
+                <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_amd64.AppImage" class="flex items-center justify-between px-3 py-2 text-[var(--muted)] hover:bg-[var(--invert-bg)] hover:text-[var(--invert-fg)]">
+                  <span>Linux Universal (.AppImage)</span><span>78.4 MB</span>
+                </a>
+              </div>
+            </div>
+
+            <a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/download/v0.1.3/OpenStore_0.1.3_x64-setup.exe" class="btn-press mt-6 inline-flex h-12 w-full items-center justify-center gap-2 bg-[var(--invert-bg)] px-5 hud-label font-bold text-[var(--invert-fg)] hover:opacity-80">
+              <span>Download OpenStore_0.1.3_x64-setup.exe</span>
+            </a>
+          </div>
+
+          <!-- Cell 2: Build from Source -->
+          <div class="flex flex-col justify-between bg-[var(--bg)] p-6 md:p-8">
+            <div>
+              <div class="flex items-center justify-between border-b border-[var(--line)] pb-4">
+                <span class="hud-label text-[var(--ink-strong)]">Build From Source</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">Rust &ge; 1.77</span>
+              </div>
+              <h3 class="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Cargo &amp; Tauri CLI</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                Compile locally on Windows, macOS, or Linux, or run the Rust unit test suite with <code class="font-mono text-xs text-[var(--ink)]">cargo test</code>.
+              </p>
+
+              <!-- Copyable Terminal Quickstart -->
+              <div class="mt-5 border border-[var(--line)] bg-[var(--bg-sunken)]">
+                <div class="flex items-center justify-between border-b border-[var(--line)] px-3 py-2">
+                  <span class="hud-label text-[var(--faint)]">Shell</span>
+                  <button id="copySnippetBtn" type="button" class="hud-label inline-flex items-center gap-1.5 text-[var(--accent-ink)] hover:underline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3 w-3" aria-hidden="true">
+                      <rect width="13" height="13" x="9" y="9"/>
+                      <path d="M5 15H4V4h11v1"/>
+                    </svg>
+                    <span id="copySnippetLabel" aria-live="polite">Copy</span>
+                  </button>
+                </div>
+                <pre class="overflow-x-auto p-3.5 font-mono text-[11px] leading-relaxed text-[var(--ink)]">git clone https://github.com/marlonferreira1800-hue/open-source-store.git
+cd open-source-store &amp;&amp; npm install
+npm run tauri:dev</pre>
+              </div>
+            </div>
+
+            <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="btn-press invert-block mt-6 inline-flex h-12 w-full items-center justify-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-5 hud-label font-bold text-[var(--ink)] hover:border-transparent">
+              <span>Inspect Repository</span>
+            </a>
+          </div>
+
+          <!-- Cell 3: Live Web Demo -->
+          <div class="flex flex-col justify-between bg-[var(--bg)] p-6 md:p-8">
+            <div>
+              <div class="flex items-center justify-between border-b border-[var(--line)] pb-4">
+                <span class="hud-label text-[var(--ink-strong)]">Browser Mode</span>
+                <span class="border border-[var(--line)] bg-[var(--bg-sunken)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--accent-ink)]">Zero Install</span>
+              </div>
+              <h3 class="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--ink-strong)]">Live Web Demo</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                Browse the 204-app snapshot from <code class="font-mono text-xs text-[var(--ink)]">data/catalog-seed.json</code> and test live GitHub API search in your browser tab.
+              </p>
+
+              <div class="mt-5 divide-y divide-[var(--line)] border border-[var(--line)] bg-[var(--bg-sunken)] font-mono text-[11px]">
+                <div class="flex items-center justify-between px-3 py-2 text-[var(--muted)]">
+                  <span>Catalog Seed</span><span class="text-[var(--ink)]">Instant Load</span>
+                </div>
+                <div class="flex items-center justify-between px-3 py-2 text-[var(--muted)]">
+                  <span>GitHub Search</span><span class="text-[var(--ink)]">Live API</span>
+                </div>
+                <div class="flex items-center justify-between px-3 py-2 text-[var(--muted)]">
+                  <span>Local Install</span><span class="text-[var(--faint)]">Desktop Binary</span>
+                </div>
+              </div>
+            </div>
+
+            <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="btn-press invert-block mt-6 inline-flex h-12 w-full items-center justify-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-5 hud-label font-bold text-[var(--ink)] hover:border-transparent">
+              <span>Open Web Demo</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M7 7h10v10M7 17 17 7"/>
+              </svg>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY / CONTRIBUTION CTA -->
+    <section id="community" class="relative">
+      <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-[var(--line)]"></span>
+      <div class="relative mx-auto max-w-[1280px] border-x border-[var(--line)]">
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -left-[6px]"></span>
+        <span aria-hidden="true" class="tick tick-half z-[31] -top-[5px] -right-[5px]"></span>
+
+        <div class="flex flex-col items-center px-6 py-20 text-center md:py-28">
+          <p class="hud-label text-[var(--faint)]">Open source · MIT</p>
+          <h2 class="mt-6 max-w-4xl font-display text-5xl font-medium leading-[0.98] tracking-[-0.04em] text-[var(--ink-strong)] sm:text-6xl md:text-7xl">
+            Build it <span class="text-[var(--accent-ink)]">with us</span>.
+          </h2>
+          <p class="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[var(--muted)]">
+            Suggest new repositories for <code class="font-mono text-sm text-[var(--ink)]">curated.json</code>, inspect the Rust asset matcher, or read the full write-up on Dev.to.
+          </p>
+          <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex h-12 items-center justify-center gap-2 bg-[var(--invert-bg)] px-6 hud-label font-bold text-[var(--invert-fg)] hover:opacity-80">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+              </svg>
+              <span>View on GitHub</span>
+            </a>
+            <a href="https://dev.to/marlonferreira1800hue/i-built-an-open-source-app-store-on-top-of-github-releases-using-rust-and-tauri-20-1f1i" target="_blank" rel="noopener noreferrer" class="btn-press invert-block inline-flex h-12 items-center justify-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-6 hud-label font-bold text-[var(--ink)] hover:border-transparent">
+              <span>Read on Dev.to</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M7 7h10v10M7 17 17 7"/>
+              </svg>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Clean, Quiet Footer -->
-  <footer class="border-t border-surface-border bg-surface text-xs text-slate-400 py-8">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-      
-      <div class="flex items-center gap-2">
-        <span class="text-white font-medium">Open Source Store</span>
-        <span class="text-slate-600">•</span>
-        <span>Built by <a href="https://github.com/marlonferreira1800-hue" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white underline">Marlon Ferreira</a></span>
+  <!-- 5-Column Gap-px Footer -->
+  <footer class="border-t border-[var(--line)]">
+    <div class="mx-auto max-w-[1280px] border-x border-[var(--line)]">
+      <div class="grid gap-px bg-[var(--line)] md:grid-cols-4 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
+
+        <!-- Column 1: Bio & Author -->
+        <div class="bg-[var(--bg)] p-6 md:col-span-4 md:p-10 lg:col-span-1">
+          <div class="flex items-center gap-2.5 text-[var(--ink-strong)]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="h-5 w-5" aria-hidden="true">
+              <path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/>
+              <path d="M3.27 6.96L12 12l8.73-5.04"/>
+              <path d="M12 22V12"/>
+            </svg>
+            <span class="font-display text-lg font-semibold tracking-[-0.02em]">Open Source Store</span>
+          </div>
+          <p class="mt-4 max-w-xs text-sm leading-relaxed text-[var(--muted)]">
+            Cross-platform open-source app store built directly on top of GitHub Releases in Rust and Tauri 2.0.
+          </p>
+          <a href="https://github.com/marlonferreira1800-hue" target="_blank" rel="noopener noreferrer" class="hud-label mt-6 inline-block text-[var(--faint)] hover:text-[var(--ink)]">
+            Marlon Ferreira ↗
+          </a>
+        </div>
+
+        <!-- Column 2: Store -->
+        <nav aria-label="Store" class="bg-[var(--bg)] p-6 md:p-8">
+          <p class="hud-label text-[var(--faint)]">Store</p>
+          <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+            <li><a href="#preview" class="text-[var(--muted)] hover:text-[var(--ink)]">Live Preview</a></li>
+            <li><a href="#catalog" class="text-[var(--muted)] hover:text-[var(--ink)]">Curated Lineup</a></li>
+            <li><a href="#asset-score" class="text-[var(--muted)] hover:text-[var(--ink)]">asset_score</a></li>
+            <li><a href="#gates" class="text-[var(--muted)] hover:text-[var(--ink)]">5 Safety Gates</a></li>
+            <li><a href="#download" class="text-[var(--muted)] hover:text-[var(--ink)]">Downloads</a></li>
+          </ul>
+        </nav>
+
+        <!-- Column 3: Architecture -->
+        <nav aria-label="Architecture" class="bg-[var(--bg)] p-6 md:p-8">
+          <p class="hud-label text-[var(--faint)]">Architecture</p>
+          <ul class="mt-4 flex flex-col gap-2.5 font-mono text-xs">
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/src-tauri/src/catalog.rs" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">catalog.rs</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/src-tauri/src/platform.rs" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">platform.rs</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/src-tauri/src/downloader.rs" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">downloader.rs</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/src-tauri/src/store.rs" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">store.rs</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">ARCHITECTURE.md</a></li>
+          </ul>
+        </nav>
+
+        <!-- Column 4: Resources -->
+        <nav aria-label="Resources" class="bg-[var(--bg)] p-6 md:p-8">
+          <p class="hud-label text-[var(--faint)]">Resources</p>
+          <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/data/curated.json" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">curated.json</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/data/curation-policy.json" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">curation-policy.json</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/releases/latest" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">Releases (v0.1.3)</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">CHANGELOG.md</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">MIT License</a></li>
+          </ul>
+        </nav>
+
+        <!-- Column 5: Community -->
+        <nav aria-label="Community" class="bg-[var(--bg)] p-6 md:p-8">
+          <p class="hud-label text-[var(--faint)]">Community</p>
+          <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">GitHub Repo</a></li>
+            <li><a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">Live Web Demo</a></li>
+            <li><a href="https://dev.to/marlonferreira1800hue/i-built-an-open-source-app-store-on-top-of-github-releases-using-rust-and-tauri-20-1f1i" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">Dev.to Article</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/issues/new?template=suggest_app.yml" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">Suggest an App</a></li>
+            <li><a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/.github/SECURITY.md" target="_blank" rel="noopener noreferrer" class="text-[var(--muted)] hover:text-[var(--ink)]">Security Policy</a></li>
+          </ul>
+        </nav>
+
       </div>
 
-      <div class="flex items-center gap-5 font-mono text-[11px]">
-        <a href="https://github.com/marlonferreira1800-hue/open-source-store" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">GitHub</a>
-        <a href="https://dev.to/marlonferreira1800hue/i-built-an-open-source-app-store-on-top-of-github-releases-using-rust-and-tauri-20-1f1i" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Dev.to Article</a>
-        <a href="https://marlonferreira1800-hue.github.io/open-source-store/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Web App</a>
-        <a href="https://github.com/marlonferreira1800-hue/open-source-store/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">MIT License</a>
+      <!-- Bottom Bar -->
+      <div class="flex flex-col gap-2 border-t border-[var(--line)] px-6 py-4 md:flex-row md:items-center md:justify-between md:px-10">
+        <p class="hud-label text-[var(--faint)]">© 2026 Open Source Store</p>
+        <p class="hud-label text-[var(--faint)]">Rust · Tauri 2.0 · MIT</p>
       </div>
-
     </div>
   </footer>
 
   <!-- Interactive Logic -->
   <script>
-    lucide.createIcons();
+    (function () {
+      'use strict';
 
-    // -------------------------------------------------------------
-    // Screenshot Switcher
-    // -------------------------------------------------------------
-    const SCREENSHOTS = {
-      catalog: {
-        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png',
-        caption: 'Catalog view: 200+ curated open-source tools with real-time GitHub search API queries.'
-      },
-      details: {
-        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/02-detalhes-app.png',
-        caption: 'App details modal: upstream author, version tag, license, and SHA-256 verification.'
-      },
-      categories: {
-        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/03-menu-categorias.png',
-        caption: 'Sidebar navigation: filter by category and optional GitHub token configuration.'
-      },
-      installed: {
-        url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/04-aba-instalados.png',
-        caption: 'Installed apps manager: launch, update notification when a release cuts, or clean uninstall.'
-      }
-    };
+      // -------------------------------------------------------------
+      // Theme Toggle (Dark Default / Light [data-theme="light"])
+      // -------------------------------------------------------------
+      var themeToggleBtn = document.getElementById('themeToggleBtn');
+      var themeIconSun = document.getElementById('themeIconSun');
+      var themeIconMoon = document.getElementById('themeIconMoon');
+      var themeColorMeta = document.getElementById('themeColorMeta');
 
-    const screenTabs = document.querySelectorAll('.screen-tab');
-    const activeScreenshot = document.getElementById('activeScreenshot');
-    const screenshotCaption = document.getElementById('screenshotCaption');
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        try {
+          localStorage.setItem('openstore-theme', theme);
+        } catch (e) {}
 
-    screenTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        screenTabs.forEach(t => {
-          t.classList.remove('bg-surface-card', 'text-white', 'border', 'border-surface-border');
-          t.classList.add('text-slate-400');
-        });
-        tab.classList.remove('text-slate-400');
-        tab.classList.add('bg-surface-card', 'text-white', 'border', 'border-surface-border');
-
-        const key = tab.getAttribute('data-img');
-        if (SCREENSHOTS[key]) {
-          activeScreenshot.style.opacity = '0.3';
-          setTimeout(() => {
-            activeScreenshot.src = SCREENSHOTS[key].url;
-            screenshotCaption.textContent = SCREENSHOTS[key].caption;
-            activeScreenshot.style.opacity = '1';
-          }, 100);
+        var isLight = theme === 'light';
+        if (themeIconSun && themeIconMoon) {
+          themeIconSun.classList.toggle('hidden', isLight);
+          themeIconMoon.classList.toggle('hidden', !isLight);
         }
+        if (themeToggleBtn) {
+          themeToggleBtn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+        }
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', isLight ? '#f2f1ee' : '#121316');
+        }
+      }
+
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+          var current = document.documentElement.getAttribute('data-theme');
+          applyTheme(current === 'light' ? 'dark' : 'light');
+        });
+      }
+
+      // -------------------------------------------------------------
+      // Mobile Navigation Drawer
+      // -------------------------------------------------------------
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var mobileNav = document.getElementById('mobileNav');
+
+      if (mobileMenuBtn && mobileNav) {
+        mobileMenuBtn.addEventListener('click', function () {
+          var open = !mobileNav.classList.contains('hidden');
+          mobileNav.classList.toggle('hidden', open);
+          mobileMenuBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        });
+
+        mobileNav.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+          link.addEventListener('click', function () {
+            mobileNav.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // -------------------------------------------------------------
+      // Hero Orbital Drafting Rings Canvas
+      // -------------------------------------------------------------
+      var canvas = document.getElementById('draftingCanvas');
+      var heroEl = document.getElementById('hero');
+      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (canvas && canvas.getContext) {
+        var ctx = canvas.getContext('2d');
+        var width = 0;
+        var height = 0;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var pointerX = 0;
+        var pointerY = 0;
+        var smoothX = 0;
+        var smoothY = 0;
+        var startTime = performance.now();
+
+        function resizeCanvas() {
+          if (!heroEl) return;
+          var rect = heroEl.getBoundingClientRect();
+          width = Math.max(1, rect.width);
+          height = Math.max(1, rect.height);
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawDraftingFrame(now) {
+          var elapsed = prefersReduced ? 0 : (now - startTime) * 0.001;
+          smoothX += (pointerX - smoothX) * 0.06;
+          smoothY += (pointerY - smoothY) * 0.06;
+
+          var styles = getComputedStyle(document.documentElement);
+          var lineCol = styles.getPropertyValue('--line').trim() || 'rgba(242,241,238,0.15)';
+          var strongCol = styles.getPropertyValue('--line-strong').trim() || 'rgba(242,241,238,0.40)';
+          var accentCol = styles.getPropertyValue('--accent-ink').trim() || '#74aaff';
+
+          ctx.clearRect(0, 0, width, height);
+
+          var cx = width * 0.5 + smoothX * 18;
+          var cy = height * 0.5 + smoothY * 14;
+          var baseRadius = Math.min(width, height) * 0.36;
+
+          // Subtle orthogonal drafting axes
+          ctx.strokeStyle = lineCol;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, Math.round(cy) + 0.5);
+          ctx.lineTo(width, Math.round(cy) + 0.5);
+          ctx.moveTo(Math.round(cx) + 0.5, 0);
+          ctx.lineTo(Math.round(cx) + 0.5, height);
+          ctx.stroke();
+
+          // Concentric orbital rings
+          var rings = [
+            { r: baseRadius * 0.62, speed: 0.08, dash: [4, 8], color: lineCol },
+            { r: baseRadius * 0.94, speed: -0.05, dash: [1, 0], color: lineCol },
+            { r: baseRadius * 1.28, speed: 0.035, dash: [12, 10], color: strongCol },
+            { r: baseRadius * 1.62, speed: -0.02, dash: [2, 14], color: lineCol }
+          ];
+
+          for (var i = 0; i < rings.length; i++) {
+            var ring = rings[i];
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(elapsed * ring.speed);
+            ctx.setLineDash(ring.dash);
+            ctx.strokeStyle = ring.color;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Active telemetry arc segments
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(elapsed * 0.14);
+          ctx.strokeStyle = accentCol;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, baseRadius * 0.94, -0.35, 0.35);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, baseRadius * 0.94, Math.PI - 0.35, Math.PI + 0.35);
+          ctx.stroke();
+          ctx.restore();
+
+          // Degree tick marks on outer calibration ring
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-elapsed * 0.03);
+          ctx.strokeStyle = strongCol;
+          ctx.lineWidth = 1;
+          var tickRing = baseRadius * 1.28;
+          for (var d = 0; d < 36; d++) {
+            var a = (d / 36) * Math.PI * 2;
+            var len = d % 3 === 0 ? 10 : 4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * (tickRing - len), Math.sin(a) * (tickRing - len));
+            ctx.lineTo(Math.cos(a) * (tickRing + 2), Math.sin(a) * (tickRing + 2));
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          if (!prefersReduced) {
+            requestAnimationFrame(drawDraftingFrame);
+          }
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        if (heroEl) {
+          heroEl.addEventListener('mousemove', function (e) {
+            var r = heroEl.getBoundingClientRect();
+            pointerX = ((e.clientX - r.left) / r.width) * 2 - 1;
+            pointerY = ((e.clientY - r.top) / r.height) * 2 - 1;
+          });
+        }
+        requestAnimationFrame(drawDraftingFrame);
+      }
+
+      // -------------------------------------------------------------
+      // Graduated Scroll Ruler (2xl edge HUD)
+      // -------------------------------------------------------------
+      var rulerPct = document.getElementById('rulerPct');
+      var rulerNeedle = document.getElementById('rulerNeedle');
+
+      function updateScrollRuler() {
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((window.scrollY / docHeight) * 100))) : 0;
+        if (rulerPct) {
+          rulerPct.textContent = String(pct).padStart(3, '0') + '%';
+        }
+        if (rulerNeedle) {
+          var offset = ((pct / 100) - 0.5) * 18;
+          rulerNeedle.style.transform = 'translateY(' + offset.toFixed(1) + 'px)';
+        }
+      }
+
+      window.addEventListener('scroll', updateScrollRuler, { passive: true });
+      updateScrollRuler();
+
+      // -------------------------------------------------------------
+      // Screenshot Switcher (4 Real App Views)
+      // -------------------------------------------------------------
+      var SCREENSHOTS = {
+        catalog: {
+          url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/01-catalogo-busca.png',
+          alt: 'Open Source Store catalog view with real-time GitHub search API queries',
+          caption: 'Catalog view: 204 curated apps with real-time GitHub search API queries.'
+        },
+        details: {
+          url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/02-detalhes-app.png',
+          alt: 'Open Source Store app details modal showing release metadata, license, and SHA-256 verification',
+          caption: 'App details modal: upstream owner, release tag, SPDX license, and SHA-256 check.'
+        },
+        categories: {
+          url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/03-menu-categorias.png',
+          alt: 'Open Source Store sidebar navigation with categories and GitHub token configuration',
+          caption: 'Sidebar navigation: filter across 10 categories or configure an optional GitHub token.'
+        },
+        installed: {
+          url: 'https://raw.githubusercontent.com/marlonferreira1800-hue/open-source-store/main/docs/screenshots/04-aba-instalados.png',
+          alt: 'Open Source Store installed apps manager with Open, Update, and Uninstall controls',
+          caption: 'Installed manager: launch locally, update on new tags, or uninstall cleanly.'
+        }
+      };
+
+      var screenTabs = document.querySelectorAll('.screen-tab');
+      var activeScreenshot = document.getElementById('activeScreenshot');
+      var screenshotCaption = document.getElementById('screenshotCaption');
+
+      screenTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          screenTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-[var(--invert-bg)]', 'text-[var(--invert-fg)]', 'font-bold');
+            t.classList.add('bg-[var(--bg)]', 'text-[var(--muted)]');
+          });
+
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.remove('bg-[var(--bg)]', 'text-[var(--muted)]');
+          tab.classList.add('bg-[var(--invert-bg)]', 'text-[var(--invert-fg)]', 'font-bold');
+
+          var key = tab.getAttribute('data-img');
+          var item = SCREENSHOTS[key];
+          if (item && activeScreenshot && screenshotCaption) {
+            activeScreenshot.style.opacity = '0.35';
+            setTimeout(function () {
+              activeScreenshot.src = item.url;
+              activeScreenshot.alt = item.alt;
+              screenshotCaption.textContent = item.caption;
+              activeScreenshot.style.opacity = '1';
+            }, 90);
+          }
+        });
       });
-    });
 
-    // -------------------------------------------------------------
-    // asset_score Simulator
-    // -------------------------------------------------------------
-    const SAMPLE_ASSETS = [
-      { name: 'ripgrep-14.1.1-x86_64-pc-windows-msvc.zip', os: 'windows', arch: 'x86_64', ext: 'zip' },
-      { name: 'ripgrep-14.1.1-i686-pc-windows-msvc.zip', os: 'windows', arch: 'i686', ext: 'zip' },
-      { name: 'ripgrep-14.1.1-aarch64-pc-windows-msvc.zip', os: 'windows', arch: 'aarch64', ext: 'zip' },
-      { name: 'ripgrep_14.1.1-1_amd64.deb', os: 'linux', arch: 'x86_64', ext: 'deb' },
-      { name: 'ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz', os: 'linux', arch: 'x86_64', ext: 'tar.gz' },
-      { name: 'ripgrep-14.1.1-aarch64-unknown-linux-gnu.tar.gz', os: 'linux', arch: 'aarch64', ext: 'tar.gz' },
-      { name: 'ripgrep-14.1.1-x86_64-apple-darwin.tar.gz', os: 'macos', arch: 'x86_64', ext: 'tar.gz' },
-      { name: 'ripgrep-14.1.1-aarch64-apple-darwin.tar.gz', os: 'macos', arch: 'aarch64', ext: 'tar.gz' },
-      { name: 'ripgrep-14.1.1.sha256', os: 'any', arch: 'any', ext: 'sha256' },
-      { name: 'Source code (zip)', os: 'any', arch: 'any', ext: 'source' }
-    ];
+      // -------------------------------------------------------------
+      // asset_score Live Decision Inspector (ripgrep 14.1.1)
+      // -------------------------------------------------------------
+      var SAMPLE_ASSETS = [
+        { name: 'ripgrep-14.1.1-x86_64-pc-windows-msvc.zip', os: 'windows', arch: 'x86_64', ext: 'zip' },
+        { name: 'ripgrep-14.1.1-i686-pc-windows-msvc.zip', os: 'windows', arch: 'i686', ext: 'zip' },
+        { name: 'ripgrep-14.1.1-aarch64-pc-windows-msvc.zip', os: 'windows', arch: 'aarch64', ext: 'zip' },
+        { name: 'ripgrep_14.1.1-1_amd64.deb', os: 'linux', arch: 'x86_64', ext: 'deb' },
+        { name: 'ripgrep-14.1.1-x86_64-unknown-linux-musl.tar.gz', os: 'linux', arch: 'x86_64', ext: 'tar.gz' },
+        { name: 'ripgrep-14.1.1-aarch64-unknown-linux-gnu.tar.gz', os: 'linux', arch: 'aarch64', ext: 'tar.gz' },
+        { name: 'ripgrep-14.1.1-x86_64-apple-darwin.tar.gz', os: 'macos', arch: 'x86_64', ext: 'tar.gz' },
+        { name: 'ripgrep-14.1.1-aarch64-apple-darwin.tar.gz', os: 'macos', arch: 'aarch64', ext: 'tar.gz' },
+        { name: 'ripgrep-14.1.1.sha256', os: 'any', arch: 'any', ext: 'sha256' },
+        { name: 'Source code (zip)', os: 'any', arch: 'any', ext: 'source' }
+      ];
 
-    function evaluateAsset(asset, targetOs, targetArch) {
-      if (asset.ext === 'sha256' || asset.ext === 'source') {
-        return { score: 0, reason: 'Excluded (non-executable)' };
-      }
+      function evaluateAsset(asset, targetOs, targetArch) {
+        if (asset.ext === 'sha256') {
+          return { score: 0, reason: 'Blocked extension (.sha256)' };
+        }
+        if (asset.ext === 'source') {
+          return { score: 0, reason: 'Source archive excluded' };
+        }
+        if (asset.os !== targetOs) {
+          return { score: 0, reason: 'Other OS' };
+        }
+        if (asset.arch !== targetArch) {
+          return { score: 0, reason: 'Arch mismatch (' + asset.arch + ')' };
+        }
 
-      if (asset.os !== targetOs) {
-        return { score: 0, reason: 'Other OS' };
-      }
+        var score = 40;
+        var parts = ['+40 OS'];
 
-      let score = 20; // Base score
-      let parts = ['+20 Base'];
-
-      if (asset.arch === targetArch) {
         score += 30;
         parts.push('+30 Arch');
+
+        if (asset.ext === 'deb' || asset.ext === 'msi' || asset.ext === 'dmg') {
+          score += 25;
+          parts.push('+25 Installer');
+        } else {
+          score += 15;
+          parts.push('+15 Archive');
+        }
+
+        return { score: score, reason: parts.join(' ') };
       }
 
-      if (asset.ext === 'deb') {
-        score += 25;
-        parts.push('+25 Native .deb');
-      } else if (asset.ext === 'zip' || asset.ext === 'tar.gz') {
-        score += 15;
-        parts.push('+15 Archive');
-      }
+      function renderSimulator() {
+        var osSelect = document.getElementById('simOs');
+        var archSelect = document.getElementById('simArch');
+        var container = document.getElementById('simAssetOutput');
+        var winnerSummary = document.getElementById('simWinnerSummary');
+        if (!osSelect || !archSelect || !container) return;
 
-      return { score, reason: parts.join(' ') };
-    }
+        var targetOs = osSelect.value;
+        var targetArch = archSelect.value;
 
-    function renderSimulator() {
-      const targetOs = document.getElementById('simOs').value;
-      const targetArch = document.getElementById('simArch').value;
-      const container = document.getElementById('simAssetOutput');
-
-      const evaluated = SAMPLE_ASSETS.map(asset => {
-        const { score, reason } = evaluateAsset(asset, targetOs, targetArch);
-        return { ...asset, score, reason };
-      }).sort((a, b) => b.score - a.score);
-
-      container.innerHTML = evaluated.map((item, idx) => {
-        const isWinner = idx === 0 && item.score > 0;
-        const isDropped = item.score === 0;
-
-        return `
-          <div class="p-2 rounded ${isWinner ? 'bg-accent/15 border border-accent/40' : 'bg-surface-subtle border border-surface-border/60'} flex items-center justify-between gap-2">
-            <div class="truncate ${isWinner ? 'text-white font-semibold' : (isDropped ? 'text-slate-500 line-through' : 'text-slate-300')}">
-              ${isWinner ? '&#10003; ' : ''}${item.name}
-            </div>
-            <div class="flex items-center gap-2 flex-shrink-0 text-[11px]">
-              <span class="text-slate-400 hidden sm:inline">${item.reason}</span>
-              <span class="px-1.5 py-0.5 rounded font-mono ${isWinner ? 'bg-accent text-white font-bold' : (isDropped ? 'bg-slate-800 text-slate-500' : 'bg-surface-card text-slate-300')}">
-                ${item.score > 0 ? item.score + ' pts' : 'DROP'}
-              </span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('simOs').addEventListener('change', renderSimulator);
-    document.getElementById('simArch').addEventListener('change', renderSimulator);
-    renderSimulator();
-
-    // -------------------------------------------------------------
-    // Copy Snippet
-    // -------------------------------------------------------------
-    const copySnippetBtn = document.getElementById('copySnippetBtn');
-    const copySnippetLabel = document.getElementById('copySnippetLabel');
-    if (copySnippetBtn) {
-      copySnippetBtn.addEventListener('click', () => {
-        const cmd = 'git clone https://github.com/marlonferreira1800-hue/open-source-store.git && cd open-source-store && npm install && npm run tauri:dev';
-        navigator.clipboard.writeText(cmd).then(() => {
-          copySnippetLabel.textContent = 'Copied!';
-          setTimeout(() => {
-            copySnippetLabel.textContent = 'Copy commands';
-          }, 2000);
+        var evaluated = SAMPLE_ASSETS.map(function (asset) {
+          var res = evaluateAsset(asset, targetOs, targetArch);
+          return {
+            name: asset.name,
+            score: res.score,
+            reason: res.reason
+          };
+        }).sort(function (a, b) {
+          return b.score - a.score;
         });
-      });
-    }
+
+        var top = evaluated[0];
+        if (winnerSummary && top && top.score > 0) {
+          winnerSummary.textContent = '→ ' + top.name + ' (' + top.score + ' pts)';
+        }
+
+        container.innerHTML = evaluated.map(function (item, idx) {
+          var isWinner = idx === 0 && item.score > 0;
+          var isDropped = item.score === 0;
+          var rowBg = isWinner ? 'bg-[var(--bg-sunken)] border-l-2 border-l-[var(--accent)]' : 'bg-[var(--bg)]';
+          var nameClass = isWinner
+            ? 'font-bold text-[var(--ink-strong)]'
+            : (isDropped ? 'text-[var(--faint)] line-through' : 'text-[var(--ink)]');
+          var badgeClass = isWinner
+            ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)] font-bold'
+            : (isDropped ? 'border border-[var(--line)] text-[var(--danger)]' : 'border border-[var(--line)] bg-[var(--bg-sunken)] text-[var(--ink)]');
+
+          return (
+            '<div class="flex items-center justify-between gap-3 px-5 py-2.5 ' + rowBg + '">' +
+              '<div class="min-w-0 truncate ' + nameClass + '">' +
+                (isWinner ? '<span class="mr-2 text-[var(--accent-ink)]">[SELECT]</span>' : '') +
+                item.name +
+              '</div>' +
+              '<div class="flex shrink-0 items-center gap-3">' +
+                '<span class="hidden text-[11px] text-[var(--muted)] sm:inline">' + item.reason + '</span>' +
+                '<span class="px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] ' + badgeClass + '">' +
+                  (item.score > 0 ? item.score + ' PTS' : 'DROP') +
+                '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      var simOs = document.getElementById('simOs');
+      var simArch = document.getElementById('simArch');
+      if (simOs && simArch) {
+        simOs.addEventListener('change', renderSimulator);
+        simArch.addEventListener('change', renderSimulator);
+        renderSimulator();
+      }
+
+      // -------------------------------------------------------------
+      // Copy Helpers (Page Link + Quickstart Shell Commands)
+      // -------------------------------------------------------------
+      function bindCopy(btnId, labelId, textToCopy, defaultLabel) {
+        var btn = document.getElementById(btnId);
+        var label = document.getElementById(labelId);
+        if (!btn || !label) return;
+
+        function onCopied() {
+          label.textContent = 'Copied';
+          setTimeout(function () {
+            label.textContent = defaultLabel;
+          }, 1800);
+        }
+
+        btn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy).then(onCopied).catch(function () {});
+            return;
+          }
+          var ta = document.createElement('textarea');
+          ta.value = textToCopy;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            if (document.execCommand('copy')) onCopied();
+          } finally {
+            document.body.removeChild(ta);
+          }
+        });
+      }
+
+      bindCopy(
+        'copyPageLinkBtn',
+        'copyPageLinkLabel',
+        'https://marlonferreira1800-hue.github.io/open-source-store-landing/',
+        'Copy Link'
+      );
+
+      bindCopy(
+        'copySnippetBtn',
+        'copySnippetLabel',
+        'git clone https://github.com/marlonferreira1800-hue/open-source-store.git && cd open-source-store && npm install && npm run tauri:dev',
+        'Copy'
+      );
+    })();
   </script>
 </body>
 </html>
